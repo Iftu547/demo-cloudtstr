@@ -1,0 +1,217 @@
+<div class="modal-backdrop" *ngIf="open" (click)="onBackdrop($event)">
+  <div class="modal glass fade-up" role="dialog" aria-modal="true" aria-labelledby="tc-modal-title">
+
+    <!-- Header -->
+    <header class="modal__head">
+      <div class="head-left">
+        <span class="head-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="3"/>
+            <path d="M8 3v3M16 3v3"/>
+            <path d="m9 13 2 2 4-4"/>
+          </svg>
+        </span>
+        <div>
+          <h3 id="tc-modal-title">{{ isEditMode ? 'Edit Test Case' : 'New Test Case' }}</h3>
+          <p>{{ isEditMode ? 'Update the details of your test case' : 'Fill in the details below to define your test case' }}</p>
+        </div>
+      </div>
+
+      <div class="head-right">
+        <span class="id-pill">{{ suggestedId }}</span>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="close()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          Back
+        </button>
+      </div>
+    </header>
+
+    <form class="modal__body" [formGroup]="form" (ngSubmit)="onDefine()" novalidate>
+
+      <!-- ============ IDENTITY ============ -->
+      <section class="card">
+        <header class="card__head">
+          <span class="section-icon">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          </span>
+          <h4>IDENTITY</h4>
+        </header>
+
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="field-label">Test Case Name <span class="req">*</span></label>
+            <input class="field-input" placeholder="e.g. Verify invoice creation flow" formControlName="name" />
+            <small class="err" *ngIf="form.controls.name.touched && form.controls.name.invalid">Name is required (min 3 chars).</small>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Business Scenario <span class="req">*</span></label>
+            <input class="field-input" placeholder="e.g. Finance AP workflow" formControlName="businessScenario" />
+            <small class="err" *ngIf="form.controls.businessScenario.touched && form.controls.businessScenario.invalid">Business scenario is required.</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CLASSIFICATION ============ -->
+      <section class="card">
+        <header class="card__head">
+          <span class="section-icon">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+          </span>
+          <h4>CLASSIFICATION</h4>
+        </header>
+
+        <div class="grid grid-4">
+          <div class="form-group">
+            <label class="field-label">Test Case Type <span class="req">*</span></label>
+            <app-dropdown [options]="types" placeholder="Select type" formControlName="type"></app-dropdown>
+            <small class="err" *ngIf="form.controls.type.touched && form.controls.type.invalid">Required.</small>
+          </div>
+
+          <div class="form-group span-2">
+            <label class="field-label">Criticality <span class="req">*</span></label>
+            <div class="pill-row">
+              <button
+                *ngFor="let c of criticalities"
+                type="button"
+                class="pill"
+                [attr.data-tone]="c.toLowerCase()"
+                [class.active]="form.controls.criticality.value === c"
+                (click)="setCriticality(c)"
+              >{{ c }}</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Application <span class="req">*</span></label>
+            <app-dropdown [options]="applications" placeholder="Select app" formControlName="application"></app-dropdown>
+            <small class="err" *ngIf="form.controls.application.touched && form.controls.application.invalid">Required.</small>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Product <span class="req">*</span></label>
+            <app-dropdown [options]="products" placeholder="Select product" formControlName="product"></app-dropdown>
+            <small class="err" *ngIf="form.controls.product.touched && form.controls.product.invalid">Required.</small>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Module <span class="req">*</span></label>
+            <app-dropdown [options]="modules" placeholder="Select module" formControlName="module"></app-dropdown>
+            <small class="err" *ngIf="form.controls.module.touched && form.controls.module.invalid">Required.</small>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Environment <span class="req">*</span></label>
+            <app-dropdown [options]="environments" placeholder="Select env" formControlName="environment"></app-dropdown>
+            <small class="err" *ngIf="form.controls.environment.touched && form.controls.environment.invalid">Required.</small>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Requirement</label>
+            <app-dropdown [options]="requirements" placeholder="Select requirement" formControlName="requirement"></app-dropdown>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Test Data Type <span class="req">*</span></label>
+            <app-dropdown [options]="dataTypes" placeholder="Select type" formControlName="testDataType"></app-dropdown>
+            <small class="err" *ngIf="form.controls.testDataType.touched && form.controls.testDataType.invalid">Required.</small>
+          </div>
+
+         
+          <div class="form-group" *ngIf="isEditMode">
+            <label class="field-label">Status</label>
+            <app-dropdown [options]="statusOptions" placeholder="Select status" formControlName="status"></app-dropdown>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- ============ DETAILS ============ -->
+      <section class="card">
+        <header class="card__head">
+          <span class="section-icon">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+          </span>
+          <h4>DETAILS</h4>
+        </header>
+
+        <div class="grid grid-3 align-start">
+          <div class="form-group">
+            <label class="field-label">Description</label>
+            <textarea
+              class="field-textarea"
+              rows="5"
+              placeholder="Describe the purpose and scope of this test case..."
+              formControlName="description"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Tags</label>
+            <div class="tag-input">
+              <span class="chip" *ngFor="let tag of tags()">
+                {{ tag }}
+                <button type="button" (click)="removeTag(tag)" aria-label="Remove tag">×</button>
+              </span>
+              <input
+                type="text"
+                placeholder="Add tags and press Enter..."
+                [value]="tagInput()"
+                (input)="onTagInput($event)"
+                (keydown)="onTagKeydown($event)"
+              />
+            </div>
+            <small class="hint-text">Press Enter or comma to add a tag.</small>
+          </div>
+          
+
+          
+          <div class="form-group">
+            <label class="field-label">DevOps Id</label>
+            <input class="field-input" placeholder="e.g. WI-1234" formControlName="devOpsId" />
+            <div class="toggle-row">
+              <button type="button" class="switch" [class.on]="form.controls.uploadScript.value" (click)="toggle('uploadScript')" aria-label="Toggle upload script"><span></span></button>
+              <span>Upload Script</span>
+            </div>
+</div>
+            <!-- HIDDEN:  Mark Private
+            <div class="toggle-row">
+              <button type="button" class="switch" [class.on]="form.controls.markPrivate.value" (click)="toggle('markPrivate')" aria-label="Toggle private"><span></span></button>
+              <span>Mark Private</span>
+            </div>
+          
+          -->
+        </div>
+      </section>
+
+      <!-- ============ FOOTER ============ -->
+      <footer class="modal__foot">
+        <button type="button" class="btn btn-ghost" (click)="close()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg>
+          Cancel
+        </button>
+
+        <div class="foot-spacer"></div>
+
+        <button type="button" class="btn btn-ghost" (click)="onClarify()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/></svg>
+          Need Clarification
+        </button>
+
+        <button type="button" class="btn btn-ghost" (click)="onCapture()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7 16 12l7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          Capture
+        </button>
+
+        <button type="button" class="icon-btn-foot" (click)="onRefresh()" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        </button>
+
+        <button type="submit" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          {{ isEditMode ? 'Update' : 'Define' }}
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,24 @@
+<div class="layout">
+  <!-- Mobile backdrop -->
+  <div
+    class="backdrop"
+    *ngIf="sidebarOpen()"
+    (click)="closeSidebarMobile()"
+  ></div>
+
+  <app-sidebar
+    [open]="sidebarOpen()"
+    (navigate)="closeSidebarMobile()"
+  ></app-sidebar>
+
+  <div class="main">
+    <app-header
+      [pageTitle]="pageTitle()"
+      (menuToggle)="toggleSidebar()"
+    ></app-header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,120 @@
+<section class="dash fade-up">
+  <!-- Hero / welcome -->
+  <div class="hero glass hidden">
+    <div class="hero__text">
+      <span class="badge badge-info hidden">Live workspace</span>
+      <h1>Welcome back, <span class="grad">Admin</span></h1>
+      <p>Here's the latest pulse of your QA pipelines, executions and team activity.</p>
+    </div>
+    <div class="hero__actions">
+      <a class="btn btn-ghost" routerLink="/dashboard/design/repository">View Repository</a>
+      <a class="btn btn-primary" routerLink="/dashboard/design/test-cases">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Create Test Case
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats grid -->
+  <div class="stats-grid">
+    <app-stat-card label="Total Test Cases" [value]="stats().total" icon="layers" tone="primary" delta="+12%" [deltaPositive]="true"></app-stat-card>
+    <app-stat-card label="Passed Cases"     [value]="stats().passed" icon="check"  tone="success" delta="+8%"  [deltaPositive]="true"></app-stat-card>
+    <app-stat-card label="Failed Cases"     [value]="stats().failed" icon="x"      tone="danger"  delta="-3%"  [deltaPositive]="false"></app-stat-card>
+    <app-stat-card label="Pending Cases"    [value]="stats().pending" icon="clock" tone="warning" delta="+1.2%" [deltaPositive]="true"></app-stat-card>
+    <app-stat-card label="Active Modules"   [value]="stats().modules" icon="folder" tone="info"   delta="+2"    [deltaPositive]="true"></app-stat-card>
+  </div>
+
+  <!-- Two-col grid -->
+  <div class="lower-grid">
+    <!-- Activity table -->
+    <div class="panel glass" *ngIf="recentActivity().length > 0">
+      <div class="panel__head">
+        <div>
+          <h3>Recent Activity</h3>
+          <p>Latest test execution and authoring events.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" routerLink="/dashboard/design/test-cases">View all</a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>Test Case</th>
+              <th>Status</th>
+              <th class="ta-right">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let a of recentActivity()">
+              <td><span class="muted">{{ a.module }}</span></td>
+              <td><strong>{{ a.target }}</strong></td>
+              <td><span class="badge" [ngClass]="badgeFor(a.status)">{{ a.status }}</span></td>
+              <td class="ta-right muted">{{ a.date | date:'mediumDate' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sidecards: progress + recent updates -->
+    <div class="side-stack">
+      <!-- Execution progress -->
+      <div class="panel glass">
+        <div class="panel__head">
+          <div>
+            <h3>Execution Progress</h3>
+            <p>Pipeline distribution this week.</p>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-row">
+            <div class="progress-label">
+              <span class="dot dot--success"></span> Passed
+              <strong>{{ progress().passed }}%</strong>
+            </div>
+            <div class="bar"><span class="bar-fill bar-fill--success" [style.width.%]="progress().passed"></span></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label">
+              <span class="dot dot--danger"></span> Failed
+              <strong>{{ progress().failed }}%</strong>
+            </div>
+            <div class="bar"><span class="bar-fill bar-fill--danger" [style.width.%]="progress().failed"></span></div>
+          </div>
+          <div class="progress-row">
+            <div class="progress-label">
+              <span class="dot dot--warning"></span> Pending
+              <strong>{{ progress().pending }}%</strong>
+            </div>
+            <div class="bar"><span class="bar-fill bar-fill--warning" [style.width.%]="progress().pending"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Updates list -->
+      <div class="panel glass hidden">
+        <div class="panel__head">
+          <div>
+            <h3>Recent Updates</h3>
+            <p>Product news from CloudTstar.</p>
+          </div>
+        </div>
+        <ul class="updates">
+          <li *ngFor="let u of updates" class="update-item">
+            <div class="update-dot"></div>
+            <div class="update-body">
+              <div class="update-top">
+                <strong>{{ u.title }}</strong>
+                <span class="badge badge-info">{{ u.tag }}</span>
+              </div>
+              <span class="muted">{{ u.desc }}</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+<div class="dd" [class.dd--open]="isOpen()">
+
+  <!-- Trigger -->
+  <button
+    type="button"
+    class="dd__trigger"
+    (click)="toggle()"
+    [disabled]="isDisabled"
+  >
+    <span class="dd__value" [class.dd__value--ph]="!selected()">
+      <span *ngIf="label" class="dd__label">{{ label }}</span>{{ selected() || placeholder }}
+    </span>
+    <svg class="dd__chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"/>
+    </svg>
+  </button>
+
+  <!-- Options panel -->
+  <ul class="dd__menu" *ngIf="isOpen()" role="listbox">
+    <li
+      *ngFor="let opt of options"
+      class="dd__option"
+      [class.dd__option--sel]="opt === selected()"
+      (click)="select(opt)"
+      role="option"
+      [attr.aria-selected]="opt === selected()"
+    >
+      <span class="dd__opt-label">{{ opt }}</span>
+      <svg *ngIf="opt === selected()" class="dd__check" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/>
+      </svg>
+    </li>
+  </ul>
+
+</div>

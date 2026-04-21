@@ -1,0 +1,40 @@
+:host { display: block; min-height: 100vh; }
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main {
+  margin-left: var(--sb-w);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  min-height: 100vh;
+}
+
+.content {
+  flex: 1;
+  padding: 24px;
+  padding-top: calc(var(--tb-h) + 24px);
+  min-width: 0;
+}
+
+.backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 55;
+}
+
+@media (max-width: 1024px) {
+  .main     { margin-left: 0; }
+  .backdrop { display: block; }
+  .content  { padding: 16px; padding-top: calc(var(--tb-h) + 16px); }
+}
+@media (max-width: 640px) {
+  .content { padding: 12px; }
+}

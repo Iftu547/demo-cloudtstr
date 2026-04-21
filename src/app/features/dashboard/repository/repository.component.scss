@@ -1,0 +1,55 @@
+:host { display: block; }
+
+.coming-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 16px;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.coming-soon__icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(37, 99, 235, 0.15);
+  margin-bottom: 8px;
+}
+
+.coming-soon h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+
+.coming-soon p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-2);
+  max-width: 340px;
+  line-height: 1.6;
+}
+
+.coming-soon__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  border: 1px solid var(--warning-border);
+  letter-spacing: 0.3px;
+  margin-top: 4px;
+}

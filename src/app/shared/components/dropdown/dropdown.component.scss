@@ -1,0 +1,160 @@
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+
+/* ── Container ── */
+.dd {
+  position: relative;
+  width: 100%;
+}
+
+/* ── Trigger button ── */
+.dd__trigger {
+  width: 100%;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: 13.5px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--border-strong);
+  }
+
+  &:focus,
+  .dd--open & {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-ring);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* ── Value text ── */
+.dd__value {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  pointer-events: none;
+
+  &.dd__value--ph {
+    color: var(--text-muted);
+  }
+}
+
+/* ── Label prefix ── */
+.dd__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-right: 5px;
+  flex-shrink: 0;
+}
+
+/* ── Chevron icon ── */
+.dd__chevron {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+  pointer-events: none;
+
+  .dd--open & {
+    transform: rotate(180deg);
+  }
+}
+
+/* ── Floating options panel ── */
+.dd__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 200;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-lg);
+  max-height: 220px;
+  overflow-y: auto;
+  animation: dd-open 0.12s ease both;
+
+  /* Scrollbar */
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+}
+
+@keyframes dd-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Individual option ── */
+.dd__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--r-xs);
+  color: var(--text);
+  font-size: 13.5px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background 0.1s;
+  user-select: none;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &.dd__option--sel {
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 600;
+
+    &:hover {
+      background: var(--primary-light);
+    }
+  }
+}
+
+.dd__opt-label {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Selected checkmark ── */
+.dd__check {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--primary);
+}
