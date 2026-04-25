@@ -1,12 +1,179 @@
-<div class="coming-soon">
-  <div class="coming-soon__icon">
-    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+<div class="ts-page">
+
+  <!-- ══════════════════ PAGE HEADER ══════════════════ -->
+  <header class="ts-header">
+    <div class="ts-header__left">
+      <h2 class="ts-title">Test Sets</h2>
+      <p class="ts-subtitle">Group test cases into focused execution suites using drag &amp; drop</p>
+    </div>
+    <button class="btn btn-primary" type="button" (click)="showNewForm.set(true)" *ngIf="!showNewForm()">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      New Test Set
+    </button>
+  </header>
+
+  <!-- ══════════════════ NEW SET FORM ══════════════════ -->
+  <div class="new-set-form glass" *ngIf="showNewForm()">
+    <h4>New Test Set</h4>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Set Name <span class="req">*</span></label>
+        <input class="field-input" placeholder="e.g. Smoke Suite - Sprint 14" [ngModel]="newSetName()" (ngModelChange)="newSetName.set($event)" />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input class="field-input" placeholder="Optional description" [ngModel]="newSetDesc()" (ngModelChange)="newSetDesc.set($event)" />
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" type="button" (click)="showNewForm.set(false)">Cancel</button>
+      <button class="btn btn-primary" type="button" (click)="createSet()" [disabled]="!newSetName().trim()">Create &amp; Open</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ SETS LIST (no active set) ══════════════════ -->
+  <div class="sets-grid" *ngIf="!activeSetId() && sets().length">
+    <div class="set-card glass" *ngFor="let s of sets()" (click)="openSet(s)">
+      <div class="set-card__head">
+        <span class="set-icon">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+            <rect x="9" y="3" width="6" height="4" rx="1"/>
+          </svg>
+        </span>
+        <div class="set-card__info">
+          <p class="set-card__id">{{ s.id }}</p>
+          <h3 class="set-card__name">{{ s.name }}</h3>
+        </div>
+        <button class="del-btn" type="button" (click)="deleteSet(s.id, $event)" aria-label="Delete">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="set-card__desc" *ngIf="s.description">{{ s.description }}</p>
+      <div class="set-card__foot">
+        <span class="set-count">{{ s.caseIds.length }} test cases</span>
+        <span class="set-date">{{ s.createdDate | date:'MMM d, y' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state glass" *ngIf="!activeSetId() && !sets().length && !showNewForm()">
+    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="empty-icon">
       <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
       <rect x="9" y="3" width="6" height="4" rx="1"/>
       <path d="M9 12h6M9 16h4"/>
     </svg>
+    <h3>No test sets yet</h3>
+    <p>Create your first test set and drag test cases into it.</p>
+    <button class="btn btn-primary" type="button" (click)="showNewForm.set(true)">Create Test Set</button>
   </div>
-  <h2>Test Sets</h2>
-  <p>This feature is under construction and will be available soon.</p>
-  <span class="coming-soon__badge">Coming Soon</span>
+
+  <!-- ══════════════════ BUILDER (active set) ══════════════════ -->
+  <div class="builder" *ngIf="activeSetId()">
+
+    <!-- Builder header -->
+    <div class="builder__header">
+      <button class="btn btn-ghost btn-sm" type="button" (click)="closeSet()">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        All Sets
+      </button>
+      <div class="builder__title">
+        <span class="builder__id">{{ activeSet()?.id }}</span>
+        <h3>{{ activeSet()?.name }}</h3>
+      </div>
+      <button class="btn btn-primary btn-sm" type="button" (click)="saveSet()">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save Set
+      </button>
+    </div>
+
+    <!-- Builder body: two-column drag layout -->
+    <div class="builder__body">
+
+      <!-- LEFT: Available test cases -->
+      <div class="panel panel--left glass">
+        <div class="panel__head">
+          <h4>Test Cases</h4>
+          <span class="panel__count">{{ availableCases().length }} available</span>
+        </div>
+        <div class="panel__search">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input placeholder="Search cases…" [ngModel]="searchQ()" (ngModelChange)="searchQ.set($event)" />
+        </div>
+
+        <div class="panel__list"
+          cdkDropList
+          id="available-list"
+          [cdkDropListData]="availableCases()"
+          [cdkDropListConnectedTo]="['canvas-list']"
+          cdkDropListSortingDisabled>
+          <div class="tc-chip"
+            *ngFor="let c of availableCases()"
+            cdkDrag
+            [cdkDragData]="c">
+            <span class="drag-dots">⠿</span>
+            <div class="tc-chip__info">
+              <span class="tc-chip__id">{{ c.id }}</span>
+              <span class="tc-chip__name">{{ c.name }}</span>
+            </div>
+            <span class="tc-chip__crit" [style.background]="critColor(c.criticality)">{{ c.criticality }}</span>
+          </div>
+          <div class="panel__empty" *ngIf="!availableCases().length">All cases added</div>
+        </div>
+      </div>
+
+      <!-- CENTER ARROW -->
+      <div class="arrow-col">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="arrow-icon">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        <span class="arrow-hint">Drag</span>
+      </div>
+
+      <!-- RIGHT: Suite canvas -->
+      <div class="panel panel--right glass">
+        <div class="panel__head">
+          <h4>Suite Canvas</h4>
+          <span class="panel__count">{{ canvasCases().length }} in set</span>
+        </div>
+
+        <div class="canvas"
+          cdkDropList
+          id="canvas-list"
+          [cdkDropListData]="canvasCases()"
+          [cdkDropListConnectedTo]="['available-list']"
+          (cdkDropListDropped)="dropOnCanvas($event)">
+
+          <div class="canvas__hint" *ngIf="!canvasCases().length">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <p>Drag test cases here to build your suite</p>
+          </div>
+
+          <div class="canvas-row"
+            *ngFor="let c of canvasCases(); let i = index"
+            cdkDrag
+            [cdkDragData]="c">
+            <span class="canvas-row__num">{{ i + 1 }}</span>
+            <span class="drag-dots canvas-drag">⠿</span>
+            <div class="canvas-row__info">
+              <span class="tc-chip__id">{{ c.id }}</span>
+              <span class="canvas-row__name">{{ c.name }}</span>
+              <span class="canvas-row__meta">{{ c.module }} · {{ c.type }}</span>
+            </div>
+            <span class="tc-chip__crit" [style.background]="critColor(c.criticality)">{{ c.criticality }}</span>
+            <button class="remove-btn" type="button" (click)="removeFromCanvas(c.id)" aria-label="Remove">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 6-12 12M6 6l12 12"/></svg>
+            </button>
+            <div *cdkDragPlaceholder class="canvas-placeholder"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
 </div>

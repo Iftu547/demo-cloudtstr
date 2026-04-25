@@ -28,11 +28,14 @@ import {
 } from '../../../../shared/models/test-case.model';
 import { ToastService } from '../../../../core/services/toast.service';
 import { DropdownComponent } from '../../../../shared/components/dropdown/dropdown.component';
+import { AiStepsService, TestStep } from '../../../../core/services/ai-steps.service';
+import { TestStepService } from '../../../../core/services/test-step.service';
+import { CaptureModalComponent } from './capture-modal/capture-modal.component';
 
 @Component({
   selector: 'app-test-case-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, DropdownComponent],
+  imports: [CommonModule, ReactiveFormsModule, DropdownComponent, CaptureModalComponent],
   templateUrl: './test-case-modal.component.html',
   styleUrls: ['./test-case-modal.component.scss']
 })
@@ -47,6 +50,18 @@ export class TestCaseModalComponent implements OnChanges, OnDestroy {
   private toast = inject(ToastService);
   private el = inject(ElementRef);
   private renderer = inject(Renderer2);
+  private aiStepsService = inject(AiStepsService);
+  readonly testStepService = inject(TestStepService);
+
+  // AI step generation state
+  readonly stepsLoading = signal(false);
+  readonly stepsError = signal<string | null>(null);
+  // Steps list is owned by TestStepService — expose for template
+  readonly steps = this.testStepService.steps;
+  // Capture modal state
+  readonly captureOpen = signal(false);
+  // Drag-and-drop state
+  readonly dragIndex = signal<number | null>(null);
 
   get isEditMode(): boolean { return this.editCase !== null; }
 
@@ -113,6 +128,10 @@ export class TestCaseModalComponent implements OnChanges, OnDestroy {
 
   /** Reset to a clean slate every time the modal opens. */
   private resetForm(): void {
+    this.testStepService.clear();
+    this.stepsError.set(null);
+    this.stepsLoading.set(false);
+    this.dragIndex.set(null);
     this.form.reset({
       name: '',
       businessScenario: '',
@@ -154,6 +173,9 @@ export class TestCaseModalComponent implements OnChanges, OnDestroy {
       status: tc.status
     });
     this.tags.set([...(tc.tags ?? [])]);
+    if (tc.savedSteps?.length) {
+      this.testStepService.setSteps(tc.savedSteps);
+    }
   }
 
   setCriticality(c: Criticality): void {
@@ -202,8 +224,70 @@ export class TestCaseModalComponent implements OnChanges, OnDestroy {
     }
   }
 
-  /** Footer "Define/Update" button → save the test case. */
+  /**
+   * "Define" footer button → generates AI test steps from name, business
+   * scenario and description. Only Test Case Name is required.
+   */
   onDefine(): void {
+    const name = this.form.controls.name.value.trim();
+    const businessScenario = this.form.controls.businessScenario.value.trim();
+    const description = this.form.controls.description.value.trim();
+
+    if (!name) {
+      this.form.controls.name.markAsTouched();
+      this.toast.error('Enter a Test Case Name before generating steps.');
+      return;
+    }
+
+    this.stepsLoading.set(true);
+    this.stepsError.set(null);
+    this.testStepService.clear();
+
+    this.aiStepsService.generateSteps(name, businessScenario, description).subscribe({
+      next: (steps) => {
+        this.testStepService.setSteps(steps);
+        this.stepsLoading.set(false);
+        if (!steps.length) {
+          this.stepsError.set('No steps returned. Try adding a description.');
+        }
+      },
+      error: () => {
+        this.stepsLoading.set(false);
+        this.stepsError.set('Generation failed. Check your connection.');
+        this.toast.error('Step generation failed.');
+      }
+    });
+  }
+
+  // ── Drag-and-drop handlers ────────────────────────────────────────────────
+  onDragStart(index: number): void {
+    this.dragIndex.set(index);
+  }
+
+  onDragOver(event: DragEvent, index: number): void {
+    event.preventDefault();
+    const from = this.dragIndex();
+    if (from !== null && from !== index) {
+      this.testStepService.reorderSteps(from, index);
+      this.dragIndex.set(index);
+    }
+  }
+
+  onDrop(): void {
+    this.dragIndex.set(null);
+  }
+
+  /** Inline cell edit — fires on (change) so intermediate keystrokes don't thrash signals. */
+  updateStepField(
+    id: string,
+    field: 'action' | 'target' | 'testData' | 'expectedResult',
+    event: Event
+  ): void {
+    this.testStepService.updateStep(id, { [field]: (event.target as HTMLInputElement).value });
+  }
+
+  /** "Save" footer button → validate and persist the test case. */
+  onSave(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.toast.error('Please complete all required fields.');
@@ -229,14 +313,26 @@ export class TestCaseModalComponent implements OnChanges, OnDestroy {
       uploadScript: v.uploadScript,
       markPrivate: v.markPrivate,
       status: this.editCase ? v.status : 'Draft',
-      createdDate: this.editCase ? this.editCase.createdDate : new Date().toISOString()
+      createdDate: this.editCase ? this.editCase.createdDate : new Date().toISOString(),
+      savedSteps: this.testStepService.steps().map((s, i) => ({ ...s, stepNumber: i + 1 }))
     };
 
     this.saved.emit(tc);
   }
 
-  /** Visual-only footer actions */
-  onCapture(): void { this.toast.info('Screen capture attached to test case.'); }
+  /** Open the visual recorder modal */
+  onCapture(): void { this.captureOpen.set(true); }
+
+  /** Receive recorded steps from CaptureModal and load them into TestStepService */
+  onCaptureStepsReady(steps: Omit<TestStep, 'id' | 'stepNumber'>[]): void {
+    const withIds = steps.map((s, i) => ({
+      ...s,
+      id: `cap-${Date.now()}-${i}`,
+      stepNumber: i + 1
+    }));
+    this.testStepService.setSteps(withIds);
+    this.captureOpen.set(false);
+  }
   onClarify(): void { this.toast.info('Clarification request sent to author.'); }
   onRefresh(): void {
     this.resetForm();

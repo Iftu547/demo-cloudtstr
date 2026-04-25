@@ -278,6 +278,167 @@
 .btn-primary { height: 36px; padding: 0 16px; }
 .btn-ghost   { height: 36px; padding: 0 14px; font-size: 13px; }
 
+/* ─── AI Define button ─── */
+.btn-ai {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--r-sm);
+  background: linear-gradient(135deg, #6d28d9, #7c3aed);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn-ai:hover:not(:disabled) { opacity: 0.9; }
+.btn-ai:active:not(:disabled) { transform: scale(0.97); }
+.btn-ai:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Inline spinner inside the AI button */
+.btn-spinner {
+  width: 13px; height: 13px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+/* ─── AI / Steps section card ─── */
+.ai-steps-card { border-color: rgba(109, 40, 217, 0.35); }
+
+.ai-icon { background: rgba(109, 40, 217, 0.12); }
+.ai-icon svg { stroke: #7c3aed; }
+
+.ai-badge {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(109, 40, 217, 0.12);
+  color: #7c3aed;
+  border: 1px solid rgba(109, 40, 217, 0.25);
+}
+
+.step-count-pill {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(109, 40, 217, 0.12);
+  color: #7c3aed;
+  border: 1px solid rgba(109, 40, 217, 0.2);
+}
+
+.ai-spinner-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0 8px;
+}
+
+.ai-spinner {
+  width: 22px; height: 22px;
+  border: 3px solid rgba(109, 40, 217, 0.2);
+  border-top-color: #7c3aed;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.ai-spinner-label { font-size: 13px; color: var(--text-2); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ai-error {
+  font-size: 13px;
+  color: var(--danger, #ef4444);
+  padding: 12px 0 4px;
+}
+
+/* ─── Editable steps table ─── */
+.ai-steps-table {
+  .col-drag { width: 30px; padding: 0 4px; }
+  .col-step { width: 44px; text-align: center; }
+  .col-del  { width: 38px; }
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: rgba(109, 40, 217, 0.12);
+  color: #a78bfa;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.step-input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 13px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: background 0.1s;
+
+  &:focus { background: var(--surface-hover); }
+  &::placeholder { color: var(--text-muted); }
+}
+
+.drag-handle {
+  cursor: grab;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 4px;
+  transition: color 0.15s;
+
+  &:hover { color: var(--text-2); }
+  &:active { cursor: grabbing; }
+}
+
+tr.dragging {
+  opacity: 0.4;
+  background: var(--surface-hover);
+}
+
+.step-del-btn {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover { background: var(--danger-bg); color: var(--danger-text); }
+}
+
+.add-step-btn {
+  margin-top: 10px;
+  font-size: 12px;
+  height: 30px;
+  padding: 0 12px;
+  gap: 6px;
+}
+
 @media (max-width: 900px) {
   .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
   .span-2 { grid-column: span 1; }

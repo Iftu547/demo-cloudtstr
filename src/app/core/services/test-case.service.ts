@@ -1,10 +1,13 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, Signal, computed, signal } from '@angular/core';
 import { TestCase } from '../../shared/models/test-case.model';
 
 // v2 schema — bumped to avoid loading legacy shape from older builds.
-const STORAGE_KEY = 'CloudTstar.testcases.v2';
+const STORAGE_KEY = 'Testiq.testcases.v2';
 
-/** Sample seed data so the dashboard isn't empty on first load. */
+const now = Date.now();
+const day = 86_400_000;
+
+/** Six realistic seed records covering varied modules, types and statuses. */
 const SEED: TestCase[] = [
   {
     id: 'TC-1001',
@@ -12,7 +15,7 @@ const SEED: TestCase[] = [
     businessScenario: 'Authentication & onboarding flow',
     type: 'Functional',
     criticality: 'High',
-    application: 'CloudTSTR Web',
+    application: 'Testiq Web',
     product: 'Core Platform',
     module: 'Authentication',
     environment: 'QA',
@@ -25,7 +28,7 @@ const SEED: TestCase[] = [
     uploadScript: false,
     markPrivate: false,
     status: 'Passed',
-    createdDate: new Date(Date.now() - 86400000 * 4).toISOString()
+    createdDate: new Date(now - day * 6).toISOString()
   },
   {
     id: 'TC-1002',
@@ -33,7 +36,7 @@ const SEED: TestCase[] = [
     businessScenario: 'Account recovery',
     type: 'Regression',
     criticality: 'Medium',
-    application: 'CloudTSTR Web',
+    application: 'Testiq Web',
     product: 'Core Platform',
     module: 'Authentication',
     environment: 'Staging',
@@ -45,7 +48,7 @@ const SEED: TestCase[] = [
     uploadScript: true,
     markPrivate: false,
     status: 'Pending',
-    createdDate: new Date(Date.now() - 86400000 * 2).toISOString()
+    createdDate: new Date(now - day * 4).toISOString()
   },
   {
     id: 'TC-1003',
@@ -53,7 +56,7 @@ const SEED: TestCase[] = [
     businessScenario: 'Dashboard performance SLA',
     type: 'Performance',
     criticality: 'Critical',
-    application: 'CloudTSTR Web',
+    application: 'Testiq Web',
     product: 'Reporting Suite',
     module: 'Dashboard',
     environment: 'Production',
@@ -65,7 +68,70 @@ const SEED: TestCase[] = [
     uploadScript: true,
     markPrivate: true,
     status: 'Failed',
-    createdDate: new Date(Date.now() - 86400000).toISOString()
+    createdDate: new Date(now - day * 3).toISOString()
+  },
+  {
+    id: 'TC-1004',
+    name: 'Export test report to CSV',
+    businessScenario: 'Reporting & data export',
+    type: 'Functional',
+    criticality: 'Medium',
+    application: 'Testiq Web',
+    product: 'Reporting Suite',
+    module: 'Reports',
+    environment: 'QA',
+    requirement: 'REQ-031 • Reporting Export',
+    testDataType: 'Mocked',
+    description:
+      'Verify that a user can export the current test-run report as a valid CSV file with correct headers and row data.',
+    tags: ['export', 'csv', 'reports'],
+    devOpsId: 'WI-1356',
+    uploadScript: false,
+    markPrivate: false,
+    status: 'Passed',
+    createdDate: new Date(now - day * 2).toISOString()
+  },
+  {
+    id: 'TC-1005',
+    name: 'Upload automation script to repository',
+    businessScenario: 'Script management & versioning',
+    type: 'Integration',
+    criticality: 'High',
+    application: 'Testiq Web',
+    product: 'Automation Engine',
+    module: 'Repository',
+    environment: 'Staging',
+    requirement: 'REQ-045 • Repository Upload',
+    testDataType: 'Static',
+    description:
+      'Assert that a Playwright script file can be uploaded, version-tagged, and retrieved via the repository API.',
+    tags: ['repository', 'upload', 'playwright'],
+    devOpsId: 'WI-1402',
+    uploadScript: true,
+    markPrivate: false,
+    status: 'In Progress',
+    createdDate: new Date(now - day).toISOString()
+  },
+  {
+    id: 'TC-1006',
+    name: 'Verify invoice PDF generation for Pro plan',
+    businessScenario: 'Billing & subscription management',
+    type: 'Functional',
+    criticality: 'Critical',
+    application: 'Admin Console',
+    product: 'Core Platform',
+    module: 'Billing',
+    environment: 'UAT',
+    requirement: 'REQ-001 • User Auth',
+    testDataType: 'Dynamic',
+    description:
+      'Confirm that a Pro-plan invoice is generated as a valid PDF, contains the correct line items, and is emailed to the account owner.',
+    tags: ['billing', 'invoice', 'pdf'],
+    devOpsId: 'WI-1489',
+    uploadScript: false,
+    markPrivate: true,
+    status: 'Draft',
+    createdDate: new Date(now).toISOString()
   }
 ];
 
@@ -93,7 +159,31 @@ export class TestCaseService {
     };
   });
 
-  /** Generates the next sequential ID like TC-1004. */
+  // ── Formal CRUD API ──────────────────────────────────────────────────────
+
+  /** Returns the read-only signal of the full test-case list. */
+  getAll(): Signal<TestCase[]> {
+    return this._list.asReadonly();
+  }
+
+  /** Returns a computed signal that resolves to the matching record (or undefined). */
+  getById(id: string): Signal<TestCase | undefined> {
+    return computed(() => this._list().find(t => t.id === id));
+  }
+
+  /** Creates a new test case, prepends it to the list, and persists. */
+  create(tc: TestCase): void {
+    this.add(tc);
+  }
+
+  /** Deletes a test case by id and persists. */
+  delete(id: string): void {
+    this.remove(id);
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────────────────
+
+  /** Generates the next sequential ID like TC-1007. */
   nextId(): string {
     const list = this._list();
     const max = list

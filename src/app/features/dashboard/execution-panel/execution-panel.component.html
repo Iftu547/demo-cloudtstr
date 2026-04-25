@@ -1,0 +1,82 @@
+<section class="exec-panel" *ngIf="svc.panelOpen()" [@slideIn]>
+  <!-- Header -->
+  <div class="ep-header">
+    <div class="ep-title">
+      <span class="status-dot" [attr.data-status]="svc.runStatus()"></span>
+      <span>Execution Results</span>
+      <span class="run-status-badge" [attr.data-status]="svc.runStatus()">{{ svc.runStatus() | titlecase }}</span>
+    </div>
+    <div class="ep-header-actions">
+      <button class="icon-btn" title="Clear" (click)="svc.clearRun()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+      </button>
+      <button class="icon-btn" title="Close" (click)="svc.closePanel()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Progress bar -->
+  <div class="ep-progress" *ngIf="svc.runStatus() === 'running'">
+    <div class="ep-progress-fill" [style.width.%]="svc.progress()"></div>
+  </div>
+
+  <!-- Step list -->
+  <div class="ep-body">
+    <div class="ep-empty" *ngIf="!svc.steps().length">
+      <span>Waiting for steps&hellip;</span>
+    </div>
+
+    <div
+      class="ep-step"
+      *ngFor="let s of svc.steps()"
+      [attr.data-status]="s.status"
+    >
+      <div class="ep-step-head">
+        <!-- Status icon -->
+        <span class="step-icon" [attr.data-status]="s.status">
+          <!-- Running spinner -->
+          <svg *ngIf="s.status === 'running'" class="spin" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          <!-- Passed check -->
+          <svg *ngIf="s.status === 'passed'" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <!-- Failed X -->
+          <svg *ngIf="s.status === 'failed'" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <!-- Pending dot -->
+          <svg *ngIf="s.status === 'pending' || s.status === 'skipped'" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/></svg>
+        </span>
+        <span class="step-num">Step {{ s.stepNumber }}</span>
+        <span class="step-action">{{ s.action }}</span>
+        <span class="step-target" *ngIf="s.target">→ {{ s.target }}</span>
+        <span class="step-dur" *ngIf="s.durationMs != null">{{ s.durationMs }}ms</span>
+      </div>
+
+      <!-- Error message -->
+      <div class="ep-step-error" *ngIf="s.error">{{ s.error }}</div>
+
+      <!-- Screenshot thumbnail -->
+      <div class="ep-screenshot" *ngIf="s.screenshot">
+        <img [src]="s.screenshot" alt="Step {{ s.stepNumber }} screenshot" (click)="expandShot(s.screenshot)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer summary -->
+  <div class="ep-footer" *ngIf="svc.runStatus() === 'passed' || svc.runStatus() === 'failed' || svc.runStatus() === 'error'">
+    <span class="summary-item passed">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      {{ passedCount() }} Passed
+    </span>
+    <span class="summary-item failed">
+      <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      {{ failedCount() }} Failed
+    </span>
+    <span class="summary-item muted">
+      {{ svc.steps().length }} Total Steps
+    </span>
+  </div>
+</section>
+
+<!-- Lightbox for screenshots -->
+<div class="ep-lightbox" *ngIf="lightboxSrc()" (click)="lightboxSrc.set(null)">
+  <img [src]="lightboxSrc()" alt="Screenshot" />
+</div>

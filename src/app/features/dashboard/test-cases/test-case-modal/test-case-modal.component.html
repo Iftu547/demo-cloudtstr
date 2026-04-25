@@ -26,7 +26,7 @@
       </div>
     </header>
 
-    <form class="modal__body" [formGroup]="form" (ngSubmit)="onDefine()" novalidate>
+    <form class="modal__body" [formGroup]="form" (ngSubmit)="onSave()" novalidate>
 
       <!-- ============ IDENTITY ============ -->
       <section class="card">
@@ -184,6 +184,90 @@
         </div>
       </section>
 
+      <!-- ============ TEST STEPS ============ -->
+      <section class="card ai-steps-card" *ngIf="stepsLoading() || steps().length || stepsError()">
+        <header class="card__head">
+          <span class="section-icon ai-icon">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/>
+              <path d="m9 12 2 2 4-4"/><path d="M9 17h6"/>
+            </svg>
+          </span>
+          <h4>TEST STEPS</h4>
+          <span class="ai-badge">AI-Generated · Editable</span>
+          <span class="step-count-pill" *ngIf="steps().length">{{ steps().length }} steps</span>
+        </header>
+
+        <!-- Spinner -->
+        <div class="ai-spinner-wrap" *ngIf="stepsLoading()">
+          <span class="ai-spinner"></span>
+          <span class="ai-spinner-label">Generating steps…</span>
+        </div>
+
+        <!-- Error -->
+        <p class="ai-error" *ngIf="stepsError() && !stepsLoading()">{{ stepsError() }}</p>
+
+        <!-- Editable Steps Table -->
+        <div class="table-wrap" *ngIf="steps().length && !stepsLoading()">
+          <table class="data-table ai-steps-table">
+            <thead>
+              <tr>
+                <th class="col-drag"></th>
+                <th class="col-step">#</th>
+                <th>Action</th>
+                <th>Target</th>
+                <th>Test Data</th>
+                <th>Expected Result</th>
+                <th class="col-del"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let s of steps(); let i = index"
+                draggable="true"
+                [class.dragging]="dragIndex() === i"
+                (dragstart)="onDragStart(i)"
+                (dragover)="onDragOver($event, i)"
+                (drop)="onDrop()"
+              >
+                <td class="col-drag">
+                  <span class="drag-handle" title="Drag to reorder">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="9"  cy="5"  r="1" fill="currentColor"/>
+                      <circle cx="9"  cy="12" r="1" fill="currentColor"/>
+                      <circle cx="9"  cy="19" r="1" fill="currentColor"/>
+                      <circle cx="15" cy="5"  r="1" fill="currentColor"/>
+                      <circle cx="15" cy="12" r="1" fill="currentColor"/>
+                      <circle cx="15" cy="19" r="1" fill="currentColor"/>
+                    </svg>
+                  </span>
+                </td>
+                <td class="col-step"><span class="step-num">{{ s.stepNumber }}</span></td>
+                <td><input class="step-input" [value]="s.action"         (change)="updateStepField(s.id,'action',$event)"         placeholder="Action"          /></td>
+                <td><input class="step-input" [value]="s.target"         (change)="updateStepField(s.id,'target',$event)"         placeholder="Target element"  /></td>
+                <td><input class="step-input" [value]="s.testData"       (change)="updateStepField(s.id,'testData',$event)"       placeholder="Test data"       /></td>
+                <td><input class="step-input" [value]="s.expectedResult" (change)="updateStepField(s.id,'expectedResult',$event)" placeholder="Expected result" /></td>
+                <td class="col-del">
+                  <button type="button" class="step-del-btn" (click)="testStepService.deleteStep(s.id)" aria-label="Delete step">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m18 6-12 12M6 6l12 12"/>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <button type="button" class="btn btn-ghost btn-sm add-step-btn" (click)="testStepService.addStep()">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Add Step
+          </button>
+        </div>
+      </section>
+
       <!-- ============ FOOTER ============ -->
       <footer class="modal__foot">
         <button type="button" class="btn btn-ghost" (click)="close()">
@@ -207,11 +291,34 @@
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
         </button>
 
+        <!-- AI Define button -->
+        <button
+          type="button"
+          class="btn btn-ai"
+          (click)="onDefine()"
+          [disabled]="stepsLoading()"
+          [attr.aria-busy]="stepsLoading()"
+        >
+          <span class="btn-spinner" *ngIf="stepsLoading()"></span>
+          <svg *ngIf="!stepsLoading()" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 8v4l3 3"/><path d="M18 2v4h4"/>
+          </svg>
+          {{ stepsLoading() ? 'Generating…' : 'Define' }}
+        </button>
+
+        <!-- Save button -->
         <button type="submit" class="btn btn-primary">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-          {{ isEditMode ? 'Update' : 'Define' }}
+          {{ isEditMode ? 'Update' : 'Save' }}
         </button>
       </footer>
     </form>
   </div>
 </div>
+
+<!-- Visual Test Recorder Modal -->
+<app-capture-modal
+  [open]="captureOpen()"
+  (closed)="captureOpen.set(false)"
+  (stepsReady)="onCaptureStepsReady($event)">
+</app-capture-modal>

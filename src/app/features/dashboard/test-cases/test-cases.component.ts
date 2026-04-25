@@ -10,6 +10,8 @@ import {
 } from '../../../shared/models/test-case.model';
 import { TestCaseModalComponent } from './test-case-modal/test-case-modal.component';
 import { DropdownComponent } from '../../../shared/components/dropdown/dropdown.component';
+import { ExecutionService } from '../../../core/services/execution.service';
+import { ExecutionPanelComponent } from '../execution-panel/execution-panel.component';
 
 type StatusFilter = 'All' | TestCaseStatus;
 type CritFilter = 'All' | Criticality;
@@ -18,13 +20,14 @@ type ViewMode = 'grid' | 'list';
 @Component({
   selector: 'app-test-cases',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, TestCaseModalComponent, DropdownComponent],
+  imports: [CommonModule, FormsModule, DatePipe, TestCaseModalComponent, DropdownComponent, ExecutionPanelComponent],
   templateUrl: './test-cases.component.html',
   styleUrls: ['./test-cases.component.scss']
 })
 export class TestCasesComponent {
   private tcService = inject(TestCaseService);
   private toast = inject(ToastService);
+  readonly execService = inject(ExecutionService);
 
   readonly modalOpen = signal(false);
   readonly suggestedId = signal('');
@@ -98,6 +101,10 @@ export class TestCasesComponent {
   setStatusFilter(status: StatusFilter): void { this.filterStatus.set(status); }
   setCritFilter(crit: CritFilter): void { this.filterCrit.set(crit); }
   setView(mode: ViewMode): void { this.viewMode.set(mode); }
+
+  runCase(tc: TestCase): void {
+    this.execService.runTestCase(tc);
+  }
 
   /** Quick stat counts for the header strip. */
   readonly counts = computed(() => {

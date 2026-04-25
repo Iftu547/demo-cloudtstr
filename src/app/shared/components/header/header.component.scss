@@ -52,6 +52,13 @@
 }
 .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
 
+.brand__logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
 .dot-pulse {
   position: absolute;
   top: 7px; right: 8px;

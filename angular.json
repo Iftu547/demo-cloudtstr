@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "demo-CloudTstar": {
+    "demo-testiq": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -18,12 +18,12 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/demo-CloudTstar",
+            "outputPath": "dist/demo-testiq",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
-            "assets": [],
+            "assets": ["src/assets"],
             "styles": ["src/styles.scss"],
             "scripts": []
           },
@@ -46,8 +46,8 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
-            "production": { "buildTarget": "demo-CloudTstar:build:production" },
-            "development": { "buildTarget": "demo-CloudTstar:build:development" }
+            "production": { "buildTarget": "demo-testiq:build:production" },
+            "development": { "buildTarget": "demo-testiq:build:development" }
           },
           "defaultConfiguration": "development"
         }

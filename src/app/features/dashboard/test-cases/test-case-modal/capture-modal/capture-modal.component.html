@@ -1,0 +1,104 @@
+<div class="capture-backdrop" *ngIf="open" (click)="onClose()">
+  <div class="capture-panel" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <header class="cap-head">
+      <span class="cap-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 7 16 12l7 5z"/>
+          <rect x="1" y="5" width="15" height="14" rx="2"/>
+        </svg>
+      </span>
+      <div>
+        <h3>Visual Test Recorder</h3>
+        <p>Open any app URL — every click, input and navigation is captured</p>
+      </div>
+      <button class="close-btn" type="button" (click)="onClose()">✕</button>
+    </header>
+
+    <!-- PHASE: URL INPUT -->
+    <div class="cap-body" *ngIf="phase() === 'url'">
+      <label class="url-label">Application URL to record</label>
+      <input
+        class="url-input"
+        type="url"
+        placeholder="https://your-app.com"
+        [ngModel]="targetUrl()"
+        (ngModelChange)="targetUrl.set($event)"
+      />
+      <p class="url-hint">
+        Chrome will open in a new window. Interact with your app normally — all actions are captured live.
+      </p>
+      <button class="btn-record" type="button" (click)="onStartRecording()" [disabled]="!targetUrl().trim()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="red" stroke="red"><circle cx="12" cy="12" r="8"/></svg>
+        Start Recording
+      </button>
+    </div>
+
+    <!-- PHASE: RECORDING -->
+    <div class="cap-body" *ngIf="phase() === 'recording'">
+      <div class="rec-status">
+        <span class="rec-dot"></span>
+        <span>Recording — interact with the Chrome window</span>
+        <span class="event-count">{{ liveEvents().length }} events</span>
+      </div>
+
+      <div class="live-feed">
+        <div class="live-event" *ngFor="let e of liveEvents()">
+          <span class="ev-icon">{{ eventIcon(e.type) }}</span>
+          <span class="ev-type">{{ e.type }}</span>
+          <span class="ev-label">{{ e.label || e.url || e.selector }}</span>
+          <span class="ev-val" *ngIf="e.value">&rarr; {{ e.value }}</span>
+        </div>
+        <div class="live-empty" *ngIf="!liveEvents().length">Waiting for interactions…</div>
+      </div>
+
+      <button class="btn-stop" type="button" (click)="onStopRecording()">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+        Stop &amp; Generate Steps
+      </button>
+    </div>
+
+    <!-- PHASE: PROCESSING -->
+    <div class="cap-body cap-center" *ngIf="phase() === 'processing'">
+      <span class="ai-spinner"></span>
+      <p>AI is labelling your recorded steps…</p>
+    </div>
+
+    <!-- PHASE: DONE — PREVIEW -->
+    <div class="cap-body" *ngIf="phase() === 'done'">
+      <p class="done-note">{{ previewSteps().length }} steps generated. Review below, then add to your test case.</p>
+      <div class="preview-table">
+        <div class="preview-row preview-head">
+          <span>#</span>
+          <span>Action</span>
+          <span>Target</span>
+          <span>Test Data</span>
+          <span>Expected Result</span>
+        </div>
+        <div class="preview-row" *ngFor="let s of previewSteps(); let i = index">
+          <span>{{ i + 1 }}</span>
+          <span>{{ s.action }}</span>
+          <span class="mono">{{ s.target }}</span>
+          <span>{{ s.testData }}</span>
+          <span>{{ s.expectedResult }}</span>
+        </div>
+        <div class="live-empty" *ngIf="!previewSteps().length">No steps captured — try recording again.</div>
+      </div>
+      <div class="cap-foot">
+        <button class="btn-ghost" type="button" (click)="phase.set('url')">Record Again</button>
+        <button class="btn-add" type="button" (click)="onAddToTestCase()" [disabled]="!previewSteps().length">
+          Add to Test Case
+        </button>
+      </div>
+    </div>
+
+    <!-- PHASE: ERROR -->
+    <div class="cap-body cap-center" *ngIf="phase() === 'error'">
+      <p class="err-msg">{{ errorMsg() }}</p>
+      <button class="btn-ghost" type="button" (click)="phase.set('url')">Try Again</button>
+    </div>
+
+  </div>
+</div>

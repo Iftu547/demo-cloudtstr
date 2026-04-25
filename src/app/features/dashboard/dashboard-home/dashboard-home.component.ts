@@ -37,7 +37,7 @@ export class DashboardHomeComponent {
   readonly recentActivity = computed<RecentRow[]>(() =>
     [...this.tcService.list()]
       .sort((a, b) => new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime())
-      .slice(0, 5)
+      .slice(0, 10)
       .map(tc => ({
         module: tc.module,
         target: `${tc.id} • ${tc.name}`,

@@ -260,6 +260,10 @@
 }
 .icon-act:hover { background: var(--surface-hover); color: var(--text); }
 .icon-act.danger:hover { background: var(--danger-bg); color: var(--danger); }
+.icon-act.run-act { color: #6366f1; }
+.icon-act.run-act:hover { background: rgba(99,102,241,.15); color: #818cf8; }
+.icon-act.run-act.no-steps { color: var(--text-muted); opacity: 0.45; cursor: not-allowed; }
+.icon-act.run-act.no-steps:hover { background: transparent; color: var(--text-muted); }
 
 .lock { color: var(--text-muted); display: inline-flex; align-items: center; }
 

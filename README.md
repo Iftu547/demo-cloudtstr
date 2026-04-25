@@ -1,4 +1,4 @@
-# CloudTstar — Software Testing Management Platform
+# Testiq — Software Testing Management Platform
 
 A premium Angular 17 web application demo for managing test cases, suites and
 artifacts. Built with standalone components, reactive forms, route guards and
@@ -28,7 +28,7 @@ npm install
 npm start
 ```
 
-Then open [http://localhost:4200](http://localhost:4200).
+<!-- Then open [http://localhost:4200](http://localhost:4200). -->
 
 ## 🧱 Tech Stack
 

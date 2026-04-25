@@ -12,7 +12,7 @@ export interface SessionUser {
   loggedAt: number;
 }
 
-const STORAGE_KEY = 'CloudTstar.session';
+const STORAGE_KEY = 'Testiq.session';
 
 // Dummy credentials per spec
 const DEMO_EMAIL = 'admin@test.com';

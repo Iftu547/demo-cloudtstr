@@ -1,11 +1,68 @@
-<div class="coming-soon">
-  <div class="coming-soon__icon">
-    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-      <path d="M12 11v6M9 14l3-3 3 3"/>
-    </svg>
+<div class="cs-page">
+  <div class="cs-card glass">
+
+    <!-- Top accent bar -->
+    <div class="cs-accent cs-accent--indigo"></div>
+
+    <!-- Icon -->
+    <div class="cs-icon cs-icon--indigo">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <path d="M12 11v6M9 14l3-3 3 3"/>
+      </svg>
+    </div>
+
+    <!-- Badge -->
+    <span class="cs-badge">Coming Soon</span>
+
+    <!-- Heading -->
+    <h1 class="cs-title">Repository</h1>
+    <p class="cs-desc">
+      A centralised hub for all your test scripts, specs, and QA assets — versioned, searchable, and ready to run.
+    </p>
+
+    <!-- What's coming -->
+    <div class="cs-features">
+      <p class="cs-features__label">What's coming</p>
+      <ul class="cs-list">
+        <li>
+          <span class="cs-dot cs-dot--indigo"></span>
+          Upload and version Playwright &amp; Selenium scripts with full history
+        </li>
+        <li>
+          <span class="cs-dot cs-dot--indigo"></span>
+          Organise assets by module, sprint, or custom tag with smart search
+        </li>
+        <li>
+          <span class="cs-dot cs-dot--indigo"></span>
+          Native integration with GitHub, GitLab and Azure DevOps repositories
+        </li>
+        <li>
+          <span class="cs-dot cs-dot--indigo"></span>
+          Preview test videos, screenshots and coverage reports inline
+        </li>
+      </ul>
+    </div>
+
+    <!-- Notify Me -->
+    <div class="cs-action">
+      <button
+        class="btn btn-primary cs-btn"
+        [class.cs-btn--notified]="notified()"
+        (click)="onNotify()"
+        [disabled]="notified()"
+      >
+        <svg *ngIf="!notified()" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <svg *ngIf="notified()" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m5 12 5 5L20 7"/>
+        </svg>
+        {{ notified() ? "You're on the list!" : 'Notify Me' }}
+      </button>
+      <p class="cs-hint" *ngIf="notified()">We'll let you know the moment Repository goes live.</p>
+    </div>
+
   </div>
-  <h2>Repository</h2>
-  <p>This feature is under construction and will be available soon.</p>
-  <span class="coming-soon__badge">Coming Soon</span>
 </div>

@@ -12,6 +12,43 @@ export type TestCaseStatus =
   | 'Passed'
   | 'Failed';
 
+/** A single saved test step */
+export interface SavedStep {
+  id: string;
+  stepNumber: number;
+  action: string;
+  target: string;
+  testData: string;
+  expectedResult: string;
+}
+
+/** Per-step execution result streamed from the runner */
+export type StepResultStatus = 'pending' | 'running' | 'passed' | 'failed' | 'skipped';
+export interface StepResult {
+  stepId: string;
+  stepNumber: number;
+  action: string;
+  target: string;
+  testData: string;
+  expectedResult: string;
+  status: StepResultStatus;
+  actualResult?: string;
+  screenshot?: string;
+  durationMs?: number;
+  error?: string;
+}
+
+/** A complete execution run for one test case */
+export type RunStatus = 'idle' | 'queued' | 'running' | 'passed' | 'failed' | 'error';
+export interface ExecutionRun {
+  runId: string;
+  testCaseId: string;
+  startedAt: string;
+  finishedAt?: string;
+  status: RunStatus;
+  steps: StepResult[];
+}
+
 /** Predefined option lists used by the modal selects. */
 export const TEST_CASE_TYPES = [
   'Functional',
@@ -27,8 +64,8 @@ export const TEST_CASE_TYPES = [
 export type TestCaseType = (typeof TEST_CASE_TYPES)[number];
 
 export const APPLICATIONS = [
-  'CloudTSTR Web',
-  'CloudTSTR Mobile',
+  'Testiq Web',
+  'Testiq Mobile',
   'Admin Console',
   'Public API'
 ] as const;
@@ -91,4 +128,5 @@ export interface TestCase {
   // System
   status: TestCaseStatus;
   createdDate: string; // ISO
+  savedSteps?: SavedStep[];
 }

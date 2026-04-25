@@ -1,0 +1,84 @@
+<div class="help-backdrop" *ngIf="open" (click)="onBackdrop($event)">
+  <div class="help-modal glass" role="dialog" aria-modal="true" aria-label="App Guide">
+
+    <!-- Header -->
+    <header class="hm-head">
+      <div class="hm-head__left">
+        <span class="hm-head__icon">📖</span>
+        <div>
+          <h2 class="hm-head__title">Testiq Guide</h2>
+          <p class="hm-head__sub">Step-by-step walkthrough of the entire platform</p>
+        </div>
+      </div>
+      <button class="hm-close" (click)="closed.emit()" aria-label="Close guide">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="hm-body">
+
+      <!-- Sidebar nav -->
+      <nav class="hm-nav">
+        <button
+          *ngFor="let s of sections"
+          class="hm-nav__item"
+          [class.active]="activeSection() === s.id"
+          (click)="setSection(s.id)"
+        >
+          <span class="hm-nav__emoji">{{ s.icon }}</span>
+          <span class="hm-nav__label">{{ s.label }}</span>
+        </button>
+      </nav>
+
+      <!-- Content -->
+      <div class="hm-content">
+        <div class="hm-section-title">
+          <span>{{ currentSection.icon }}</span>
+          <span>{{ currentSection.label }}</span>
+        </div>
+
+        <div class="hm-steps">
+          <div class="hm-step" *ngFor="let step of currentSection.steps; let i = index">
+
+            <div class="hm-step__head">
+              <span class="hm-step__num">{{ i + 1 }}</span>
+              <span class="hm-step__icon">{{ step.icon }}</span>
+              <h3 class="hm-step__title">{{ step.title }}</h3>
+            </div>
+
+            <div class="hm-step__body">
+              <p class="hm-step__desc">{{ step.description }}</p>
+
+              <!-- Tip box -->
+              <div class="hm-tip" *ngIf="step.tip">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+                </svg>
+                <span>{{ step.tip }}</span>
+              </div>
+
+              <!-- Sample data table -->
+              <div class="hm-sample" *ngIf="step.sample?.length">
+                <div class="hm-sample__row" *ngFor="let row of step.sample">
+                  <code class="hm-sample__label">{{ row.label }}</code>
+                  <span class="hm-sample__value">{{ row.value }}</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="hm-foot">
+      <span class="hm-foot__text">Testiq · QA Automation Platform</span>
+      <button class="btn-close-foot" (click)="closed.emit()">Close Guide</button>
+    </footer>
+
+  </div>
+</div>
