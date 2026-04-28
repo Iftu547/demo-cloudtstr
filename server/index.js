@@ -2,7 +2,26 @@ const express = require('express');
 const cors = require('cors');
 const http = require('http');
 const { WebSocketServer } = require('ws');
-const { startRecording, stopRecording } = require('./recorder');
+const { startRecording, stopRecording, forceClose } = require('./recorder');
+const recorder = require('./recorder');
+
+// ── Global crash guards — keep the server alive on unhandled errors ──────────
+process.on('uncaughtException', (err) => {
+  console.error('[server] uncaughtException:', err.message);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[server] unhandledRejection:', reason);
+});
+
+// ── Graceful shutdown — close browser before Node exits ──────────────────────
+async function shutdown() {
+  console.log('[server] shutting down...');
+  await forceClose().catch(() => {});
+  process.exit(0);
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
+
 
 
 
@@ -17,9 +36,14 @@ let activeWs = null;
 let activeSession = null;
 
 wss.on('connection', (ws) => {
+  // Close any previous connection — prevents flood from hot-reload
+  if (activeWs && activeWs !== ws && activeWs.readyState < 2) {
+    activeWs.terminate();
+  }
   activeWs = ws;
   console.log('Angular connected via WebSocket');
   ws.on('close', () => { if (activeWs === ws) activeWs = null; });
+  ws.on('error', () => { if (activeWs === ws) activeWs = null; });
 });
 
 function push(payload) {
@@ -31,6 +55,8 @@ function push(payload) {
 app.post('/start', async (req, res) => {
   const { url } = req.body;
   if (!url) return res.status(400).json({ error: 'URL is required' });
+  // Guard: prevent double-launch if already recording
+  if (recorder.isRecording) return res.status(409).json({ error: 'Already recording — call /stop first' });
   try {
     activeSession = await startRecording(url, push);
     res.json({ ok: true });

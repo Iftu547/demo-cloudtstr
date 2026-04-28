@@ -2,45 +2,65 @@
   <div class="cs-card glass">
 
     <!-- Top accent bar -->
-    <div class="cs-accent cs-accent--violet"></div>
+    <div class="cs-accent" [ngClass]="'cs-accent--' + accent"></div>
 
     <!-- Icon -->
-    <div class="cs-icon cs-icon--violet">
-      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 20h9"/>
-        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-        <path d="m15 5 3 3"/>
+    <div class="cs-icon" [ngClass]="'cs-icon--' + accent">
+
+      <!-- Executions: play -->
+      <svg *ngIf="iconType === 'play'" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <polygon points="10 8 16 12 10 16 10 8"/>
       </svg>
+
+      <!-- Schedules: clock -->
+      <svg *ngIf="iconType === 'clock'" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="12 6 12 12 16 14"/>
+      </svg>
+
+      <!-- Defects: bug -->
+      <svg *ngIf="iconType === 'bug'" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 2l1.88 1.88M16 2l-1.88 1.88M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/>
+        <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6z"/>
+        <path d="M12 20v-9M6.53 9C4.6 8.8 3 7.1 3 5M17.47 9c1.93-.2 3.53-1.9 3.53-4M3 19c1.7 0 3.3-.7 4.5-1.8M21 19c-1.7 0-3.3-.7-4.5-1.8"/>
+      </svg>
+
+      <!-- Modules: grid -->
+      <svg *ngIf="iconType === 'grid'" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+      </svg>
+
+      <!-- Environments: server -->
+      <svg *ngIf="iconType === 'server'" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="8" rx="2"/>
+        <rect x="2" y="14" width="20" height="8" rx="2"/>
+        <line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+      </svg>
+
+      <!-- Integrations: link -->
+      <svg *ngIf="iconType === 'link'" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      </svg>
+
     </div>
 
     <!-- Badge -->
     <span class="cs-badge">Coming Soon</span>
 
     <!-- Heading -->
-    <h1 class="cs-title">Custom Workspace</h1>
-    <p class="cs-desc">
-      Tailor Testiq to match your team's exact workflow — custom fields, statuses, AI rules, and notification preferences.
-    </p>
+    <h1 class="cs-title">{{ title }}</h1>
+    <p class="cs-desc">{{ description }}</p>
 
     <!-- What's coming -->
     <div class="cs-features">
       <p class="cs-features__label">What's coming</p>
       <ul class="cs-list">
-        <li>
-          <span class="cs-dot cs-dot--violet"></span>
-          Define custom metadata fields for test cases and runs
-        </li>
-        <li>
-          <span class="cs-dot cs-dot--violet"></span>
-          Create your own status workflows and criticality label sets
-        </li>
-        <li>
-          <span class="cs-dot cs-dot--violet"></span>
-          Configure AI suggestion rules and auto-run trigger policies
-        </li>
-        <li>
-          <span class="cs-dot cs-dot--violet"></span>
-          Set workspace-wide notification and integration preferences
+        <li *ngFor="let f of features">
+          <span class="cs-dot" [ngClass]="'cs-dot--' + accent"></span>
+          {{ f }}
         </li>
       </ul>
     </div>
@@ -62,7 +82,7 @@
         </svg>
         {{ notified() ? "You're on the list!" : 'Notify Me' }}
       </button>
-      <p class="cs-hint" *ngIf="notified()">We'll let you know the moment Custom Workspace goes live.</p>
+      <p class="cs-hint" *ngIf="notified()">We'll let you know the moment {{ title }} goes live.</p>
     </div>
 
   </div>

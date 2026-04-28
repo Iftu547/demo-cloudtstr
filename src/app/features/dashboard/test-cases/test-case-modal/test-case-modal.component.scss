@@ -49,7 +49,7 @@
   justify-content: center;
   background: var(--primary-light);
   color: var(--primary);
-  border: 1px solid rgba(37,99,235,0.2);
+  border: 1px solid rgba(0, 28, 173, 0.2);
 }
 .modal__head h3 {
   margin: 0 0 2px;
@@ -115,7 +115,7 @@
   border-radius: var(--r-xs);
   background: var(--primary-light);
   color: var(--primary);
-  border: 1px solid rgba(37,99,235,0.2);
+  border: 1px solid rgba(0, 28, 173, 0.2);
 }
 
 /* ─── Grids ─── */
@@ -198,7 +198,7 @@
   padding: 0 4px 0 9px;
   border-radius: 999px;
   background: var(--primary-light);
-  border: 1px solid rgba(37,99,235,0.2);
+  border: 1px solid rgba(0, 28, 173, 0.2);
   color: var(--primary);
   font-size: 12px;
   font-weight: 500;
@@ -209,13 +209,13 @@
   font-size: 12px;
   line-height: 1;
   color: inherit;
-  background: rgba(37,99,235,0.1);
+  background: rgba(0, 28, 173, 0.1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
-.chip button:hover { background: rgba(37,99,235,0.2); }
+.chip button:hover { background: rgba(0, 28, 173, 0.2); }
 
 /* ─── Toggle row ─── */
 .toggle-row {
@@ -288,7 +288,7 @@
   align-items: center;
   gap: 6px;
   border-radius: var(--r-sm);
-  background: linear-gradient(135deg, #6d28d9, #7c3aed);
+  background: linear-gradient(135deg, #001cad, #6eafeb);
   color: #fff;
   border: none;
   cursor: pointer;
@@ -309,10 +309,10 @@
 }
 
 /* ─── AI / Steps section card ─── */
-.ai-steps-card { border-color: rgba(109, 40, 217, 0.35); }
+.ai-steps-card { border-color: rgba(0, 28, 173, 0.25); }
 
-.ai-icon { background: rgba(109, 40, 217, 0.12); }
-.ai-icon svg { stroke: #7c3aed; }
+.ai-icon { background: rgba(0, 28, 173, 0.08); }
+.ai-icon svg { stroke: #001cad; }
 
 .ai-badge {
   margin-left: 6px;
@@ -321,9 +321,9 @@
   letter-spacing: 0.04em;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(109, 40, 217, 0.12);
-  color: #7c3aed;
-  border: 1px solid rgba(109, 40, 217, 0.25);
+  background: rgba(0, 28, 173, 0.08);
+  color: #001cad;
+  border: 1px solid rgba(0, 28, 173, 0.2);
 }
 
 .step-count-pill {
@@ -332,9 +332,9 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(109, 40, 217, 0.12);
-  color: #7c3aed;
-  border: 1px solid rgba(109, 40, 217, 0.2);
+  background: rgba(0, 28, 173, 0.08);
+  color: #001cad;
+  border: 1px solid rgba(0, 28, 173, 0.18);
 }
 
 .ai-spinner-wrap {
@@ -346,8 +346,8 @@
 
 .ai-spinner {
   width: 22px; height: 22px;
-  border: 3px solid rgba(109, 40, 217, 0.2);
-  border-top-color: #7c3aed;
+  border: 3px solid rgba(0, 28, 173, 0.18);
+  border-top-color: #001cad;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   flex-shrink: 0;

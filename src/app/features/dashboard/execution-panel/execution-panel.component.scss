@@ -45,7 +45,7 @@
   flex-shrink: 0;
 
   &[data-status="running"] {
-    background: #3b82f6;
+    background: #6eafeb;
     animation: pulse-dot 1.4s ease-in-out infinite;
   }
   &[data-status="passed"] { background: #22c55e; }
@@ -66,7 +66,7 @@
   background: rgba(255, 255, 255, 0.08);
   color: #94a3b8;
 
-  &[data-status="running"] { background: rgba(59,130,246,.18); color: #93c5fd; }
+  &[data-status="running"] { background: rgba(0, 28, 173, .18); color: #6eafeb; }
   &[data-status="passed"]  { background: rgba(34,197,94,.18);  color: #86efac; }
   &[data-status="failed"]  { background: rgba(239,68,68,.18);  color: #fca5a5; }
   &[data-status="error"]   { background: rgba(249,115,22,.18); color: #fdba74; }
@@ -104,7 +104,7 @@
 
   &-fill {
     height: 100%;
-    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    background: linear-gradient(90deg, #001cad, #6eafeb);
     transition: width 0.3s ease;
   }
 }
@@ -137,7 +137,7 @@
 
   &:last-child { border-bottom: none; }
 
-  &[data-status="running"] { background: rgba(59,130,246,.06); }
+  &[data-status="running"] { background: rgba(0, 28, 173, .06); }
   &[data-status="passed"]  { background: rgba(34,197,94,.05);  }
   &[data-status="failed"]  { background: rgba(239,68,68,.06);  }
 }
@@ -154,7 +154,7 @@
   display: flex;
   align-items: center;
 
-  &[data-status="running"] svg { color: #3b82f6; }
+  &[data-status="running"] svg { color: #6eafeb; }
   &[data-status="passed"]  svg { color: #22c55e; }
   &[data-status="failed"]  svg { color: #ef4444; }
   &[data-status="pending"],

@@ -74,8 +74,8 @@ export class DropdownComponent implements ControlValueAccessor, OnChanges {
   setDisabledState(isDisabled: boolean): void { this.isDisabled = isDisabled; }
 
   @HostListener('document:click', ['$event.target'])
-  onOutsideClick(target: HTMLElement): void {
-    if (!this.el.nativeElement.contains(target)) {
+  onOutsideClick(target: EventTarget | null): void {
+    if (target && !this.el.nativeElement.contains(target as Node)) {
       this.isOpen.set(false);
     }
   }

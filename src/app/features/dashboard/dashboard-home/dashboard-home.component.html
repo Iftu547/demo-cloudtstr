@@ -1,120 +1,256 @@
-<section class="dash fade-up">
-  <!-- Hero / welcome -->
-  <div class="hero glass hidden">
-    <div class="hero__text">
-      <span class="badge badge-info hidden">Live workspace</span>
-      <h1>Welcome back, <span class="grad">Admin</span></h1>
-      <p>Here's the latest pulse of your QA pipelines, executions and team activity.</p>
+<section class="monitoring fade-up">
+
+  <!-- ══ Page title row ══ -->
+  <div class="page-title-row">
+    <div class="page-title-text">
+      <h1 class="page-h1">Monitoring</h1>
+      <p class="page-sub">Live overview of test execution and project health across your stack.</p>
     </div>
-    <div class="hero__actions">
-      <a class="btn btn-ghost" routerLink="/dashboard/design/repository">View Repository</a>
-      <a class="btn btn-primary" routerLink="/dashboard/design/test-cases">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-        Create Test Case
-      </a>
+    <div class="time-seg">
+      <button class="tseg-btn">1d</button>
+      <button class="tseg-btn tseg-btn--active">7d</button>
+      <button class="tseg-btn">30d</button>
+      <button class="tseg-btn">90d</button>
+      <button class="tseg-btn tseg-btn--icon">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Refresh
+      </button>
+      <button class="tseg-btn tseg-btn--icon">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
+        Share
+      </button>
     </div>
   </div>
 
-  <!-- Stats grid -->
-  <div class="stats-grid">
-    <app-stat-card label="Total Test Cases" [value]="stats().total" icon="layers" tone="primary" delta="+12%" [deltaPositive]="true"></app-stat-card>
-    <app-stat-card label="Passed Cases"     [value]="stats().passed" icon="check"  tone="success" delta="+8%"  [deltaPositive]="true"></app-stat-card>
-    <app-stat-card label="Failed Cases"     [value]="stats().failed" icon="x"      tone="danger"  delta="-3%"  [deltaPositive]="false"></app-stat-card>
-    <app-stat-card label="Pending Cases"    [value]="stats().pending" icon="clock" tone="warning" delta="+1.2%" [deltaPositive]="true"></app-stat-card>
-    <app-stat-card label="Active Modules"   [value]="stats().modules" icon="folder" tone="info"   delta="+2"    [deltaPositive]="true"></app-stat-card>
+  <!-- ══ Hero block ══ -->
+  <div class="hero-block">
+    <div class="hero-tags">
+      <span class="tag tag--release">{{ releaseTag }}</span>
+      <span class="tag tag--healthy">● {{ healthTag }}</span>
+    </div>
+    <div class="hero-body">
+      <div class="hero-text">
+        <h1>{{ stats().total | number }}<span class="hero-sub"> test cases running across {{ stats().modules }} modules</span></h1>
+        <p class="hero-desc">Pass rate is up 3.4% week-over-week. 2 regressions detected in Invoice posting this morning — owners notified.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-sm">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run all
+          </button>
+          <button class="btn btn-ghost btn-sm">View release</button>
+        </div>
+      </div>
+      <!-- KPI row -->
+      <div class="kpi-row">
+        <div class="kpi-card" *ngFor="let k of kpis">
+          <span class="kpi-label">{{ k.label }}</span>
+          <span class="kpi-value">{{ k.value }}</span>
+          <span class="kpi-delta" [class.kpi-delta--pos]="k.deltaPos" [class.kpi-delta--neg]="!k.deltaPos">
+            {{ k.deltaPos ? '▲' : '▼' }} {{ k.delta }} {{ k.suffix }}
+          </span>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- Two-col grid -->
-  <div class="lower-grid">
-    <!-- Activity table -->
-    <div class="panel glass" *ngIf="recentActivity().length > 0">
-      <div class="panel__head">
+  <!-- ══ Volume chart ══ -->
+  <div class="volume-panel panel glass">
+    <div class="volume-head">
+      <span class="panel-title">EXECUTION VOLUME · 30D</span>
+    </div>
+    <div class="chart-wrap chart-wrap--line">
+      <canvas baseChart [type]="lineType" [data]="lineData" [options]="lineOptions"></canvas>
+    </div>
+  </div>
+
+  <!-- ══ Stat cards row ══ -->
+  <div class="stat-row">
+    <div class="stat-card-m panel glass">
+      <div class="sc-main">
+        <span class="sc-label">TOTAL TEST CASES</span>
+        <span class="sc-value">{{ stats().total | number }}</span>
+        <span class="sc-delta sc-delta--pos">▲ 3.2% 94 new</span>
+      </div>
+      <div class="sc-spark"><canvas baseChart [type]="sparkType" [data]="sparkTotal" [options]="sparkOptions"></canvas></div>
+    </div>
+    <div class="stat-card-m panel glass">
+      <div class="sc-main">
+        <span class="sc-label">AUTOMATION COVERAGE</span>
+        <span class="sc-value">{{ automationCoverage() }}%</span>
+        <span class="sc-delta sc-delta--pos">▲ 2.1%</span>
+      </div>
+      <div class="sc-spark"><canvas baseChart [type]="sparkType" [data]="sparkCoverage" [options]="sparkOptions"></canvas></div>
+    </div>
+    <div class="stat-card-m panel glass">
+      <div class="sc-main">
+        <span class="sc-label">OPEN DEFECTS</span>
+        <span class="sc-value">{{ openDefects() }}</span>
+        <span class="sc-delta sc-delta--neg">▲ 3% 2 critical</span>
+      </div>
+      <div class="sc-spark"><canvas baseChart [type]="sparkType" [data]="sparkDefects" [options]="sparkOptions"></canvas></div>
+    </div>
+    <div class="stat-card-m panel glass">
+      <div class="sc-main">
+        <span class="sc-label">ACTIVE SUITES</span>
+        <span class="sc-value">21</span>
+        <span class="sc-delta sc-delta--muted">● 0% 3 scheduled</span>
+      </div>
+      <div class="sc-spark"><canvas baseChart [type]="sparkType" [data]="sparkSuites" [options]="sparkOptions"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ══ Charts row ══ -->
+  <div class="charts-row">
+
+    <!-- Doughnut chart -->
+    <div class="panel glass donut-panel">
+      <div class="panel-head-row">
         <div>
-          <h3>Recent Activity</h3>
-          <p>Latest test execution and authoring events.</p>
+          <h3 class="panel-title">Execution results</h3>
+          <p class="panel-sub">Outcome distribution · last 7 days</p>
         </div>
-        <a class="btn btn-ghost btn-sm" routerLink="/dashboard/design/test-cases">View all</a>
       </div>
-
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Module</th>
-              <th>Test Case</th>
-              <th>Status</th>
-              <th class="ta-right">Created</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let a of recentActivity()">
-              <td><span class="muted">{{ a.module }}</span></td>
-              <td><strong>{{ a.target }}</strong></td>
-              <td><span class="badge" [ngClass]="badgeFor(a.status)">{{ a.status }}</span></td>
-              <td class="ta-right muted">{{ a.date | date:'mediumDate' }}</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="donut-body">
+        <div class="chart-wrap chart-wrap--donut">
+          <canvas baseChart [type]="doughnutType" [data]="doughnutData()" [options]="doughnutOptions"></canvas>
+          <div class="donut-center">
+            <span class="donut-pct">{{ passRate() }}%</span>
+            <span class="donut-lbl">PASS RATE</span>
+          </div>
+        </div>
+        <div class="donut-legend">
+          <div class="legend-row"><span class="leg-dot" style="background:#16a34a"></span><span class="leg-label">Passed</span><span class="leg-count">{{ stats().passed }}</span><span class="leg-pct">{{ passRate() }}%</span></div>
+          <div class="legend-row"><span class="leg-dot" style="background:#dc2626"></span><span class="leg-label">Failed</span><span class="leg-count">{{ stats().failed }}</span><span class="leg-pct">{{ stats().total ? (stats().failed / stats().total * 100 | number:'1.0-0') : 0 }}%</span></div>
+          <div class="legend-row"><span class="leg-dot" style="background:#94a3b8"></span><span class="leg-label">No result</span><span class="leg-count">{{ stats().pending }}</span><span class="leg-pct">3%</span></div>
+          <div class="legend-row"><span class="leg-dot" style="background:#f59e0b"></span><span class="leg-label">Execution error</span><span class="leg-count">34</span><span class="leg-pct">1%</span></div>
+        </div>
       </div>
     </div>
 
-    <!-- Sidecards: progress + recent updates -->
-    <div class="side-stack">
-      <!-- Execution progress -->
-      <div class="panel glass">
-        <div class="panel__head">
-          <div>
-            <h3>Execution Progress</h3>
-            <p>Pipeline distribution this week.</p>
-          </div>
+    <!-- Stacked bar chart -->
+    <div class="panel glass bar-panel">
+      <div class="panel-head-row">
+        <div>
+          <h3 class="panel-title">Execution results by day</h3>
+          <p class="panel-sub">Stacked outcomes across all suites</p>
         </div>
+        <button class="btn btn-ghost btn-xs">By suite</button>
+      </div>
+      <div class="bar-legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#16a34a"></span>Passed</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#dc2626"></span>Failed</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#94a3b8"></span>No result</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#f59e0b"></span>Execution error</span>
+      </div>
+      <div class="chart-wrap chart-wrap--bar">
+        <canvas baseChart [type]="barType" [data]="barData" [options]="barOptions"></canvas>
+      </div>
+    </div>
 
-        <div class="progress-block">
-          <div class="progress-row">
-            <div class="progress-label">
-              <span class="dot dot--success"></span> Passed
-              <strong>{{ progress().passed }}%</strong>
-            </div>
-            <div class="bar"><span class="bar-fill bar-fill--success" [style.width.%]="progress().passed"></span></div>
-          </div>
-          <div class="progress-row">
-            <div class="progress-label">
-              <span class="dot dot--danger"></span> Failed
-              <strong>{{ progress().failed }}%</strong>
-            </div>
-            <div class="bar"><span class="bar-fill bar-fill--danger" [style.width.%]="progress().failed"></span></div>
-          </div>
-          <div class="progress-row">
-            <div class="progress-label">
-              <span class="dot dot--warning"></span> Pending
-              <strong>{{ progress().pending }}%</strong>
-            </div>
-            <div class="bar"><span class="bar-fill bar-fill--warning" [style.width.%]="progress().pending"></span></div>
-          </div>
+  </div>
+
+  <!-- ══ Scope by module + Automation vs Manual ══ -->
+  <div class="bottom-row">
+
+    <!-- Module table -->
+    <div class="panel glass module-panel">
+      <div class="panel-head-row">
+        <div>
+          <h3 class="panel-title">Scope by module</h3>
+          <p class="panel-sub">Click a module to drill into detail</p>
+        </div>
+        <div class="sort-btn-wrap">
+          <button class="btn btn-ghost btn-xs" (click)="toggleModuleSort()">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l4-4 4 4M7 5v14M21 15l-4 4-4-4M17 19V5"/></svg>
+            Sort: {{ moduleSortBy() }}
+          </button>
+          <button class="icon-btn-sm" title="More options">···</button>
         </div>
       </div>
 
-      <!-- Updates list -->
-      <div class="panel glass hidden">
-        <div class="panel__head">
-          <div>
-            <h3>Recent Updates</h3>
-            <p>Product news from Testiq.</p>
+      <!-- Column headers -->
+      <div class="mod-col-header">
+        <span>MODULE</span>
+        <div class="mod-legend-group">
+          <span class="mod-legend-passed">■ PASSED</span>
+          <span class="mod-legend-failed">■ FAILED</span>
+        </div>
+        <span class="mod-col-total">TOTAL</span>
+      </div>
+
+      <!-- Rows: each has its own inline bar -->
+      <div class="mod-row" *ngFor="let m of moduleRows(); let first = first"
+           [class.mod-row--first]="first"
+           [routerLink]="['/dashboard/module', moduleSlug(m.name)]">
+        <span class="mod-name">{{ m.name }}</span>
+        <div class="mod-bar-track">
+          <div class="mod-bar-passed" [style.width.%]="m.passedPct"></div>
+          <div class="mod-bar-failed" [style.width.%]="m.failedPct"></div>
+        </div>
+        <span class="mod-total">{{ m.total }}</span>
+      </div>
+    </div>
+
+    <!-- Automation vs Manual -->
+    <div class="panel glass auto-panel">
+      <div class="panel-head-row">
+        <div>
+          <h3 class="panel-title">Automation vs Manual</h3>
+          <p class="panel-sub">Coverage split by module</p>
+        </div>
+      </div>
+      <div class="auto-list">
+        <div class="auto-row" *ngFor="let a of autoRows()">
+          <div class="auto-name-row">
+            <span class="auto-name">{{ a.name }}</span>
+            <span class="auto-pct">{{ a.autoPct }}% auto</span>
+          </div>
+          <div class="auto-bar">
+            <div class="auto-bar__auto" [style.width.%]="a.autoPct"></div>
+            <div class="auto-bar__manual" [style.width.%]="100 - a.autoPct"></div>
+          </div>
+          <div class="auto-counts">
+            <span class="auto-count--auto">Auto: {{ a.autoCount }}</span>
+            <span class="auto-count--manual">Manual: {{ a.manualCount }}</span>
           </div>
         </div>
-        <ul class="updates">
-          <li *ngFor="let u of updates" class="update-item">
-            <div class="update-dot"></div>
-            <div class="update-body">
-              <div class="update-top">
-                <strong>{{ u.title }}</strong>
-                <span class="badge badge-info">{{ u.tag }}</span>
-              </div>
-              <span class="muted">{{ u.desc }}</span>
-            </div>
-          </li>
-        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ Execution activity heatmap ══ -->
+  <div class="panel glass heatmap-panel">
+    <div class="panel-head-row">
+      <div class="panel-head-left">
+      <h3 class="panel-title">Execution activity</h3>
+       <p class="panel-sub">Daily run volume · last 18 weeks</p>
+       </div>
+      <div class="heatmap-meta">
+       
+        <button class="btn btn-ghost btn-xs">Calendar</button>
+      </div>
+    </div>
+    <div class="heatmap-body">
+      <div class="heatmap-grid">
+        <div class="hm-week" *ngFor="let week of heatmapWeeks()">
+          <div class="hm-day" *ngFor="let level of week" [attr.data-level]="level"></div>
+        </div>
+      </div>
+      <div class="heatmap-stat">
+        <span class="hm-big">{{ heatmapTotal() }} <span class="hm-unit">runs</span></span>
+        <span class="hm-note">Peak: {{ heatmapPeak() }}</span>
+        <div class="hm-scale">
+          <span>Less</span>
+          <div class="hm-sq" data-level="0"></div>
+          <div class="hm-sq" data-level="1"></div>
+          <div class="hm-sq" data-level="2"></div>
+          <div class="hm-sq" data-level="3"></div>
+          <div class="hm-sq" data-level="4"></div>
+          <span>More</span>
+        </div>
       </div>
     </div>
   </div>
+
 </section>

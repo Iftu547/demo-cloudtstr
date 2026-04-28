@@ -3,9 +3,28 @@ import { TestCase } from '../../shared/models/test-case.model';
 
 // v2 schema — bumped to avoid loading legacy shape from older builds.
 const STORAGE_KEY = 'Testiq.testcases.v2';
+const RUN_LOG_KEY  = 'Testiq.runlog.v1';
 
 const now = Date.now();
 const day = 86_400_000;
+
+/** One entry per calendar date (ISO yyyy-mm-dd → run count). */
+export interface RunLogEntry { date: string; count: number; }
+
+/** Build realistic seed run history for the last 18 weeks. */
+function buildSeedRunLog(): RunLogEntry[] {
+  const entries: RunLogEntry[] = [];
+  for (let i = 125; i >= 0; i--) {
+    const d = new Date(now - i * day);
+    const dow = d.getDay();
+    const dateStr = d.toISOString().slice(0, 10);
+    const base  = (dow === 0 || dow === 6) ? 20 : 80;
+    const noise = Math.floor(Math.sin(i * 1.3) * 40 + Math.cos(i * 0.7) * 30);
+    const count = Math.max(0, base + noise + Math.floor((i % 5) * 10));
+    entries.push({ date: dateStr, count });
+  }
+  return entries;
+}
 
 /** Six realistic seed records covering varied modules, types and statuses. */
 const SEED: TestCase[] = [
@@ -137,7 +156,8 @@ const SEED: TestCase[] = [
 
 @Injectable({ providedIn: 'root' })
 export class TestCaseService {
-  private readonly _list = signal<TestCase[]>(this.readStore());
+  private readonly _list   = signal<TestCase[]>(this.readStore());
+  private readonly _runLog = signal<RunLogEntry[]>(this.readRunLog());
 
   /** Read-only signal of the current list. */
   readonly list = this._list.asReadonly();
@@ -158,6 +178,25 @@ export class TestCaseService {
       modules: new Set(list.map((t) => t.module)).size
     };
   });
+
+  // ── Run Log ──────────────────────────────────────────────────────────────
+
+  /** Read-only signal of the run log. */
+  readonly runLog = this._runLog.asReadonly();
+
+  /** Record one run for today. */
+  logRun(): void {
+    const today = new Date().toISOString().slice(0, 10);
+    const log = [...this._runLog()];
+    const idx = log.findIndex(e => e.date === today);
+    if (idx >= 0) {
+      log[idx] = { ...log[idx], count: log[idx].count + 1 };
+    } else {
+      log.push({ date: today, count: 1 });
+    }
+    this._runLog.set(log);
+    this.persistRunLog(log);
+  }
 
   // ── Formal CRUD API ──────────────────────────────────────────────────────
 
@@ -226,8 +265,26 @@ export class TestCaseService {
   private persist(list: TestCase[]): void {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    } catch { /* ignore quota */ }
+  }
+
+  private readRunLog(): RunLogEntry[] {
+    if (typeof localStorage === 'undefined') return buildSeedRunLog();
+    try {
+      const raw = localStorage.getItem(RUN_LOG_KEY);
+      if (!raw) {
+        const seed = buildSeedRunLog();
+        localStorage.setItem(RUN_LOG_KEY, JSON.stringify(seed));
+        return seed;
+      }
+      const parsed = JSON.parse(raw) as RunLogEntry[];
+      return Array.isArray(parsed) && parsed.length ? parsed : buildSeedRunLog();
     } catch {
-      /* ignore quota errors in demo */
+      return buildSeedRunLog();
     }
+  }
+
+  private persistRunLog(log: RunLogEntry[]): void {
+    try { localStorage.setItem(RUN_LOG_KEY, JSON.stringify(log)); } catch { /* ignore quota */ }
   }
 }

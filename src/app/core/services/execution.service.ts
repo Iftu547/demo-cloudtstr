@@ -27,24 +27,39 @@ export class ExecutionService {
   });
 
   private ws: WebSocket | null = null;
+  private wsRetries = 0;
+  private readonly MAX_RETRIES = 5;
 
   constructor(private http: HttpClient, private testCaseService: TestCaseService) {
     this.connectWs();
   }
 
   private connectWs(): void {
-    if (this.ws) return;
+    if (this.ws && this.ws.readyState < 2) return; // already open/connecting
+    if (this.wsRetries >= this.MAX_RETRIES) return; // stop after 5 failures
     try {
       this.ws = new WebSocket(WS_URL);
+      this.ws.onopen = () => { this.wsRetries = 0; };
       this.ws.onmessage = (ev) => {
         try { this.handleMessage(JSON.parse(ev.data)); } catch (_) {}
       };
       this.ws.onclose = () => {
         this.ws = null;
-        setTimeout(() => this.connectWs(), 3000);
+        this.wsRetries++;
+        if (this.wsRetries < this.MAX_RETRIES) {
+          const delay = Math.min(1000 * Math.pow(2, this.wsRetries), 30000);
+          setTimeout(() => this.connectWs(), delay);
+        }
       };
       this.ws.onerror = () => { this.ws?.close(); };
     } catch (_) {}
+  }
+
+  /** Call this to manually reconnect (e.g. after server restart) */
+  reconnect(): void {
+    this.wsRetries = 0;
+    this.ws?.close();
+    this.connectWs();
   }
 
   private handleMessage(msg: any): void {
@@ -92,6 +107,7 @@ export class ExecutionService {
       if (tc) {
         const tcStatus: TestCaseStatus = msg.status === 'passed' ? 'Passed' : 'Failed';
         this.testCaseService.update({ ...tc, status: tcStatus });
+        this.testCaseService.logRun();
       }
     }
   }

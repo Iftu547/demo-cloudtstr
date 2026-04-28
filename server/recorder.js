@@ -3,6 +3,22 @@ const { chromium } = require('playwright');
 let browser = null;
 let context = null;
 let capturedEvents = [];
+let sessionTimeout = null;
+let isRecording = false;
+
+const SESSION_TIMEOUT_MS = 10 * 60 * 1000; // auto-kill after 10 minutes
+
+// ── Safely close the browser and reset all state ──────────────────────────
+async function forceClose() {
+  if (sessionTimeout) { clearTimeout(sessionTimeout); sessionTimeout = null; }
+  isRecording = false;
+  if (browser) {
+    await browser.close().catch(() => {});
+    browser = null;
+    context = null;
+  }
+  capturedEvents = [];
+}
 
 // ── Script injected into the target page ──────────────────────────────────
 const RECORDER_SCRIPT = `
@@ -53,11 +69,34 @@ const RECORDER_SCRIPT = `
 `;
 
 async function startRecording(targetUrl, onEvent) {
+  // Fix 1: close any leaked/previous browser before starting a new session
+  await forceClose();
+
+  isRecording = true;
   capturedEvents = [];
+
+  // Fix 3: memory-reduction flags — browser stays fully visible to the user
   browser = await chromium.launch({
     headless: false,
-    args: ['--start-maximized', '--disable-infobars']
+    args: [
+      '--start-maximized',
+      '--disable-infobars',
+      '--disable-extensions',
+      '--disable-background-networking',
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+      '--disable-dev-shm-usage',
+      '--no-sandbox',
+      '--js-flags=--max-old-space-size=256',
+    ]
   });
+
+  // Fix 2: auto-kill after 10 min if /stop is never called (e.g. tab closed)
+  sessionTimeout = setTimeout(async () => {
+    console.warn('[recorder] session timeout — force closing browser');
+    await forceClose();
+  }, SESSION_TIMEOUT_MS);
 
   context = await browser.newContext({ viewport: null });
 
@@ -84,13 +123,8 @@ async function startRecording(targetUrl, onEvent) {
 
 async function stopRecording() {
   const events = [...capturedEvents];
-  capturedEvents = [];
-  if (browser) {
-    await browser.close().catch(() => {});
-    browser = null;
-    context = null;
-  }
+  await forceClose();
   return events;
 }
 
-module.exports = { startRecording, stopRecording };
+module.exports = { startRecording, stopRecording, forceClose, get isRecording() { return isRecording; } };

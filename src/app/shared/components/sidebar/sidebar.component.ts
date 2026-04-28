@@ -1,14 +1,10 @@
-import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 
-interface NavChild { label: string; route: string; icon?: string; }
-interface NavItem {
-  label: string;
-  icon: string;
-  route?: string;
-  children?: NavChild[];
-}
+interface NavItem { label: string; icon: string; route: string; badge?: number; }
+interface NavSection { label: string; items: NavItem[]; }
 
 @Component({
   selector: 'app-sidebar',
@@ -21,27 +17,38 @@ export class SidebarComponent {
   @Input() open = true;
   @Output() navigate = new EventEmitter<void>();
 
-  readonly designOpen = signal(true);
+  private auth     = inject(AuthService);
+  readonly user     = this.auth.user;
+  readonly initials = computed(() => this.user()?.initials ?? 'U');
 
-  readonly nav: NavItem[] = [
-    { label: 'Dashboard', icon: 'home', route: '/dashboard/home' },
+  logout(): void { this.auth.logout(); }
+
+  readonly sections: NavSection[] = [
     {
-      label: 'Design',
-      icon: 'layers',
-      children: [
-        { label: 'Test Cases', route: '/dashboard/design/test-cases' },
-        { label: 'Test Set',   route: '/dashboard/design/test-set' },
-        { label: 'Custom',     route: '/dashboard/design/custom' },
-        { label: 'Repository', route: '/dashboard/design/repository' }
+      label: 'OVERVIEW',
+      items: [
+        { label: 'Monitoring',   icon: 'monitor', route: '/dashboard/home' },
+        { label: 'Executions',   icon: 'play',    route: '/dashboard/executions' },
+        { label: 'Schedules',    icon: 'clock',   route: '/dashboard/schedules' },
+      ]
+    },
+    {
+      label: 'QUALITY',
+      items: [
+        { label: 'Test cases',   icon: 'check',   route: '/dashboard/design/test-cases' },
+        { label: 'Suites',       icon: 'layers',  route: '/dashboard/design/test-set' },
+        { label: 'Defects',      icon: 'bug',     route: '/dashboard/defects' },
+      ]
+    },
+    {
+      label: 'PLATFORM',
+      items: [
+        { label: 'Modules',      icon: 'grid',    route: '/dashboard/design/custom' },
+        { label: 'Environments', icon: 'server',  route: '/dashboard/design/repository' },
+        { label: 'Integrations', icon: 'puzzle',  route: '/dashboard/integrations' },
       ]
     }
   ];
 
-  toggleDesign(): void {
-    this.designOpen.update((v) => !v);
-  }
-
-  onChildNav(): void {
-    this.navigate.emit();
-  }
+  onNav(): void { this.navigate.emit(); }
 }

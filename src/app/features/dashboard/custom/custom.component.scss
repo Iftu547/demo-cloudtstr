@@ -39,9 +39,10 @@
   height: 3px;
   border-radius: var(--r-lg) var(--r-lg) 0 0;
 }
-.cs-accent--teal    { background: linear-gradient(90deg, #0d9488, #14b8a6); }
-.cs-accent--indigo  { background: linear-gradient(90deg, #4f46e5, #6366f1); }
-.cs-accent--violet  { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+.cs-accent--teal    { background: linear-gradient(90deg, #001cad, #6eafeb); }
+.cs-accent--indigo  { background: linear-gradient(90deg, #001cad, #6eafeb); }
+.cs-accent--violet  { background: linear-gradient(90deg, #001cad, #ffd028); }
+.cs-accent--danger  { background: linear-gradient(90deg, #dc2626, #f59e0b); }
 
 /* ── Feature icon ────────────────────────────────────────── */
 .cs-icon {
@@ -54,9 +55,10 @@
   margin: 40px 0 20px;
   border: 1px solid transparent;
 }
-.cs-icon--teal   { background: rgba(13, 148, 136, 0.12); color: #14b8a6; border-color: rgba(13, 148, 136, 0.2); }
-.cs-icon--indigo { background: rgba(79, 70, 229, 0.12);  color: #818cf8; border-color: rgba(79, 70, 229, 0.2); }
-.cs-icon--violet { background: rgba(124, 58, 237, 0.12); color: #a78bfa; border-color: rgba(124, 58, 237, 0.2); }
+.cs-icon--teal   { background: rgba(0, 28, 173, 0.08); color: #6eafeb; border-color: rgba(0, 28, 173, 0.15); }
+.cs-icon--indigo { background: rgba(0, 28, 173, 0.08); color: #001cad; border-color: rgba(0, 28, 173, 0.15); }
+.cs-icon--violet { background: rgba(255, 208, 40, 0.12); color: #001cad; border-color: rgba(255, 208, 40, 0.25); }
+.cs-icon--danger { background: rgba(220, 38, 38, 0.08); color: #dc2626; border-color: rgba(220, 38, 38, 0.2); }
 
 /* ── Badge ───────────────────────────────────────────────── */
 .cs-badge {
@@ -137,9 +139,10 @@
   border-radius: 50%;
   margin-top: 3px;
 }
-.cs-dot--teal   { background: #14b8a6; }
-.cs-dot--indigo { background: #818cf8; }
-.cs-dot--violet { background: #a78bfa; }
+.cs-dot--teal   { background: #6eafeb; }
+.cs-dot--indigo { background: #001cad; }
+.cs-dot--violet { background: #ffd028; }
+.cs-dot--danger { background: #dc2626; }
 
 /* ── Action area ─────────────────────────────────────────── */
 .cs-action {

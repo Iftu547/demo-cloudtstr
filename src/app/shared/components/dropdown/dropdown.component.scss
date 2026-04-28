@@ -1,7 +1,8 @@
 :host {
-  display: block;
+  display: inline-block;
   position: relative;
-  width: 100%;
+  width: auto;
+  min-width: 110px;
 }
 
 /* ── Container ── */
@@ -13,21 +14,22 @@
 /* ── Trigger button ── */
 .dd__trigger {
   width: 100%;
-  height: 38px;
+  height: 30px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 10px 0 12px;
+  gap: 6px;
+  padding: 0 8px 0 10px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
   color: var(--text);
-  font-size: 13.5px;
+  font-size: 12px;
   font-family: var(--font-sans);
   font-weight: 400;
   text-align: left;
   cursor: pointer;
   outline: none;
+  white-space: nowrap;
   transition: border-color 0.15s, box-shadow 0.15s;
 
   &:hover {
@@ -90,7 +92,8 @@
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
-  right: 0;
+  min-width: 100%;
+  width: max-content;
   z-index: 200;
   list-style: none;
   margin: 0;

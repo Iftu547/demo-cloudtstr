@@ -1,0 +1,244 @@
+<section class="md-page fade-up">
+
+  <!-- ══ Breadcrumb ══ -->
+  <nav class="md-breadcrumb">
+    <a class="bc-link" routerLink="/dashboard/home">Dashboards</a>
+    <span class="bc-sep">/</span>
+    <span class="bc-item">{{ moduleName }}</span>
+    <span class="bc-sep">/</span>
+    <span class="bc-item">module</span>
+    <span class="bc-live"><span class="live-dot"></span>live</span>
+  </nav>
+
+  <!-- ══ Page header ══ -->
+  <div class="md-header">
+    <div class="md-header__left">
+      <h1 class="md-title">{{ moduleName }} <span class="md-badge md-badge--healthy">● healthy</span></h1>
+      <p class="md-meta">Owned by <strong>Payments platform</strong> · last run 2h ago ·
+        <a class="md-link" href="javascript:void(0)">View runbook ✎</a>
+      </p>
+    </div>
+    <div class="md-header__actions">
+      <button class="btn btn-ghost btn-sm">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Follow
+      </button>
+      <button class="btn btn-ghost btn-sm">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+      <button class="btn btn-primary btn-sm"
+        [routerLink]="['/dashboard/design/test-cases']"
+        [queryParams]="{ from: 'module', module: moduleName }">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        View test cases
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ KPI row ══ -->
+  <div class="md-kpi-row">
+    <div class="md-kpi" *ngFor="let k of kpis">
+      <span class="md-kpi__label">{{ k.label }}</span>
+      <span class="md-kpi__value">{{ k.value }}</span>
+      <span class="md-kpi__delta" [class.pos]="k.pos" [class.neg]="!k.pos">
+        {{ k.pos ? '▲' : '▼' }} {{ k.delta }} <span class="md-kpi__sub">{{ k.sub }}</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ══ Middle row: timeline + auto breakdown ══ -->
+  <div class="md-mid-row">
+
+    <!-- Execution timeline -->
+    <div class="panel glass md-timeline-panel">
+      <div class="panel-head-row">
+        <div>
+          <h3 class="panel-title">Execution timeline</h3>
+          <p class="panel-sub">Daily outcomes · last 16 days</p>
+        </div>
+        <div class="md-legend-row">
+          <span class="md-leg"><span class="md-leg-dot" style="background:#16a34a"></span>Passed</span>
+          <span class="md-leg"><span class="md-leg-dot" style="background:#dc2626"></span>Failed</span>
+          <span class="md-leg"><span class="md-leg-dot" style="background:#94a3b8"></span>No result</span>
+          <span class="md-leg"><span class="md-leg-dot" style="background:#f59e0b"></span>Error</span>
+          <button class="icon-btn-sm">···</button>
+        </div>
+      </div>
+      <div class="md-chart-wrap">
+        <canvas baseChart
+          [type]="timelineType"
+          [data]="timelineData"
+          [options]="timelineOptions">
+        </canvas>
+      </div>
+      <div class="md-trend-badges">
+        <span class="trend-badge trend-badge--green">▲ Pass trending up</span>
+        <span class="trend-badge trend-badge--red">✕ 2 regressions · Mar 14</span>
+        <span class="trend-badge trend-badge--yellow">◈ 1 flaky suite</span>
+      </div>
+    </div>
+
+    <!-- Automation vs Manual breakdown -->
+    <div class="panel glass md-auto-panel">
+      <div class="panel-head-row">
+        <h3 class="panel-title">Automation vs Manual</h3>
+        <button class="icon-btn-sm">···</button>
+      </div>
+      <div class="md-auto-list">
+        <div class="md-auto-row" *ngFor="let a of autoBreakdown">
+          <div class="md-auto-header">
+            <span class="md-auto-label">{{ a.label }}</span>
+            <span class="md-auto-cases">{{ a.cases }} cases</span>
+          </div>
+          <div class="md-auto-bar">
+            <div class="md-auto-bar__passed" [style.width.%]="passedPct(a)"></div>
+            <div class="md-auto-bar__failed"  [style.width.%]="failedPct(a)"></div>
+            <div class="md-auto-bar__noresult" [style.width.%]="100 - passedPct(a) - failedPct(a)"></div>
+          </div>
+          <div class="md-auto-counts">
+            <span class="md-auto-c--pass">{{ a.passed }} pass</span>
+            <span class="md-auto-c--fail">{{ a.failed }} fail</span>
+            <span class="md-auto-c--nr">{{ a.noResult }} no result</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ Sub-modules & features ══ -->
+  <div class="md-section-head">
+    <div>
+      <h3 class="panel-title">Sub-modules &amp; features</h3>
+      <p class="panel-sub">Click a card to view test cases</p>
+    </div>
+    <button class="btn btn-ghost btn-xs" (click)="toggleView()">
+      <svg *ngIf="gridView" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <svg *ngIf="!gridView" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      {{ gridView ? 'List' : 'Grid' }}
+    </button>
+  </div>
+
+  <div class="md-submod-grid" [class.md-submod-list]="!gridView">
+    <div class="md-submod-card panel glass" *ngFor="let s of subModules"
+         [routerLink]="['/dashboard/design/test-cases']"
+         [queryParams]="{ from: 'module', module: moduleName }">
+      <div class="md-submod-top">
+        <span class="md-submod-name">{{ s.name }}</span>
+        <span class="md-submod-badge" *ngIf="s.badge">{{ s.badge }}</span>
+      </div>
+      <p class="md-submod-count">{{ s.total }} test cases</p>
+      <div class="md-submod-bar-track">
+        <div class="md-submod-bar-pass" [style.width.%]="s.passedPct"></div>
+        <div class="md-submod-bar-fail" [style.width.%]="(s.failed / s.total) * 100"></div>
+      </div>
+      <div class="md-submod-foot">
+        <span class="md-submod-pct">{{ s.passedPct }}% pass</span>
+        <span class="md-submod-arrow">›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ Recent runs ══ -->
+  <div class="panel glass md-table-panel">
+    <div class="panel-head-row">
+      <div>
+        <h3 class="panel-title">Recent runs</h3>
+        <p class="panel-sub">Latest execution activity across environments</p>
+      </div>
+      <button class="btn btn-ghost btn-xs">View all ›</button>
+    </div>
+    <div class="md-table-wrap">
+      <table class="md-table">
+        <thead>
+          <tr>
+            <th>RUN ID</th>
+            <th>SUITE</th>
+            <th>ENV</th>
+            <th>STATUS</th>
+            <th>DURATION</th>
+            <th>STARTED</th>
+            <th>OWNER</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of recentRuns">
+            <td><a class="md-run-id" href="javascript:void(0)">{{ r.id }}</a></td>
+            <td class="md-suite-cell">{{ r.suite }}</td>
+            <td><span class="md-env-tag">{{ r.env }}</span></td>
+            <td>
+              <span class="md-status-badge"
+                [class.status--pass]="r.status === 'PASS'"
+                [class.status--fail]="r.status === 'FAIL'"
+                [class.status--flaky]="r.status === 'FLAKY'">
+                ● {{ r.status }}
+              </span>
+            </td>
+            <td class="md-mono">{{ r.duration }}</td>
+            <td class="md-muted">{{ r.started }}</td>
+            <td>
+              <span class="md-owner">
+                <span class="md-avatar">{{ r.ownerInitials }}</span>
+                {{ r.owner }}
+              </span>
+            </td>
+            <td><button class="icon-btn-sm">···</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ Open defects ══ -->
+  <div class="panel glass md-table-panel">
+    <div class="panel-head-row">
+      <div>
+        <h3 class="panel-title">Open defects</h3>
+        <p class="panel-sub">{{ defects.length }} open · 2 critical</p>
+      </div>
+      <button class="btn btn-ghost btn-xs">View all ›</button>
+    </div>
+    <div class="md-table-wrap">
+      <table class="md-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>TITLE</th>
+            <th>SEVERITY</th>
+            <th>SUB-MODULE</th>
+            <th>OWNER</th>
+            <th>AGE</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of defects">
+            <td><a class="md-run-id" href="javascript:void(0)">{{ d.id }}</a></td>
+            <td class="md-suite-cell">{{ d.title }}</td>
+            <td>
+              <span class="md-sev-badge"
+                [class.sev--crit]="d.severity === 'Crit'"
+                [class.sev--high]="d.severity === 'High'"
+                [class.sev--med]="d.severity === 'Med'"
+                [class.sev--low]="d.severity === 'Low'">
+                {{ d.severity }}
+              </span>
+            </td>
+            <td class="md-muted">{{ d.subModule }}</td>
+            <td>
+              <span class="md-owner">
+                <span class="md-avatar">{{ d.ownerInitials }}</span>
+                {{ d.owner }}
+              </span>
+            </td>
+            <td class="md-muted">{{ d.age }}</td>
+            <td><button class="icon-btn-sm">···</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
